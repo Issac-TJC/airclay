@@ -1,0 +1,61 @@
+\subsection{Implemented causal pipeline and baselines}\label{sec:baseline}
+The human comparison used AirClay-v2: five participants, ten reviewed sessions,
+and 98,285 original frames. The fixed subject split assigns p03/p04/p05 to training,
+p02 to validation, and p01 to testing. All sessions of a participant stay together.
+
+The MediaPipe landmark front end provides up to two hands with 21 landmarks each.
+For the human comparison, we used identity-assigned AirClay-v2 recordings with
+provider-confirmed capture smoothing 1.0, then applied D's existing EMA script once:
+$\hat p_t=0.45p_t+0.55\hat p_{t-1}$. Capture smoothing 1.0 disables application
+EMA, not MediaPipe's internal processing. The derivation preserves identities,
+timestamps, labels, and validity, resetting at every take and capture-time gap
+of at least 150 ms. Causal 30 Hz resampling uses only available observations and
+invalidates stale samples.
+
+Each hand contributes 63 wrist-centered, palm-normalized coordinates, two image
+wrist coordinates, two wrist velocities, a pinch ratio, and a presence indicator.
+Two-hand wrist distance and its velocity yield 140 features. Slots follow
+dominant/non-dominant roles; left chirality is canonicalized and invalid hands
+% Content revision: preserve the original wording below.
+% contribute zeros with an absent indicator. Rules maps dominant/auxiliary/two-hand
+contribute zeros with an absent indicator. Rules map dominant/auxiliary/two-hand
+pinches to sculpt/orbit/resize using thumb--index distance normalized by
+wrist--middle-finger-base distance. Validation-only search over close thresholds
+$\{0.25,0.30,0.35\}$ and open thresholds $\{0.40,0.45,0.50\}$ selected 0.35/0.45.
+Selection maximized raw Macro-F1, then minimized false operations/minute, then
+preferred defaults. Validation F1 rose from 0.8358 to 0.8456, while false
+operations rose from 4.789 to 5.268/min; this was not optimization for minimum
+operational error.
+
+The MLP uses the current frame's 135 non-velocity features, one 128-unit ReLU
+layer, dropout 0.2, and four logits (17,924 parameters). The unidirectional GRU
+uses 24 frames, two 128-unit layers, dropout 0.2, and a linear head on the final
+output (203,268 parameters). Both return idle for the first 23 samples per take;
+the MLP retains this warm-up despite using only the final frame. No window crosses
+a take. Training used seeds 42/43/44, inverse-frequency weighted cross-entropy,
+AdamW at $10^{-3}$, batch 64, gradient clipping 1, training/validation strides
+3/1, and two CPU threads. Best validation-window Macro-F1 selected each checkpoint
+within 50 epochs with patience 8. All checkpoints and controller settings were
+frozen before testing; no synthetic samples or test-based selection were used.
+The shared controller configuration retains immediate rule release versus
+100 ms learned idle release. Controller and event state persist across accepted
+takes; filters, features, and learned windows reset.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.95\linewidth}\centering
+RGB webcam $\rightarrow$ fixed landmarks and hand identity $\rightarrow$ causal features\\[3pt]
+% Content revision: preserve the original wording below.
+% Rules / MLP / GRU $\rightarrow$ shared state machine $\rightarrow$ local UDP\\[3pt]
+Rules / MLP / GRU / TCN $\rightarrow$ shared state machine $\rightarrow$ local UDP\\[3pt]
+$\rightarrow$ Blender ray selection, planar deformation, orbit, and brush resize\\[3pt]
+Recorded landmarks $\rightarrow$ the same feature, intent, and control path\\[3pt]
+% Content revision: preserve the original wording below.
+% \textit{Planned comparisons: causal TCN and alternative landmark filters.}
+\textit{Completed offline comparisons: causal TCN and None/EMA/Kalman filters.}
+\end{minipage}}
+% Content revision: preserve the original wording below.
+% \caption{Implemented pipeline and replay fallback. Proposed comparisons are explicitly marked.}
+\caption{Implemented pipeline and replay fallback. Model and filter comparisons use human recordings; live task evaluation remains pending.}
+\label{fig:pipeline}
+\end{figure}

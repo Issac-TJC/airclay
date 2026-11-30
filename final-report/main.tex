@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage[final]{style}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,
+    BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,
+    BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\makeatletter
+\renewcommand{\@noticestring}{Fall 2026 18-794 Course Project, Carnegie Mellon University.}
+\makeatother
+
+\title{AirClay: Real-Time Gesture Control for 3D Sculpting in Blender}
+\author{%
+  Issac Tao\\Carnegie Mellon University\\\texttt{junchent@andrew.cmu.edu}
+  \And Xinyu Jiang\\Carnegie Mellon University\\\texttt{xinyuj2@andrew.cmu.edu}
+  \And Zhijian Wang\\Carnegie Mellon University\\\texttt{zhijianw@andrew.cmu.edu}
+  \AND Caleb Zhong\\Carnegie Mellon University\\\texttt{calebzhong@cmu.edu}
+  \And Milo Mendoza\\Carnegie Mellon University\\\texttt{alvarom@andrew.cmu.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\mbox{} % Replace with the abstract.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+\section{Related work}
+\label{sec:related-work}
+
+\section{Methods}
+\label{sec:methods}
+
+\section{Data and evaluation protocol}
+\label{sec:evaluation}
+
+\section{Results}
+\label{sec:results}
+
+\section{Ablation study}
+\label{sec:ablation}
+
+\section{Discussion and conclusion}
+\label{sec:conclusion}
+
+% Once references are cited, replace the empty heading with the BibTeX commands.
+\section*{References}
+% \bibliographystyle{plainnat}
+% \bibliography{references}
+
+\end{document}

@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Continuous events after the controller; 120 ground-truth events per run. Misses and early releases are counts. Onset and offset are per-run medians over matched events, then summarized across seeds; unmatched events are excluded from delays. Negative delays indicate early predictions.}
+\label{tab:events}
+\sbox0{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & False ops/min & Misses & Early releases & Onset (ms) & Offset (ms) \\
+\midrule
+Rules & $4.053$ & $6.0$ & $2.0$ & $433.3$ & $133.3$ \\
+MLP & $2.257 \pm 0.667$ & $11.7 \pm 4.5$ & $6.7 \pm 1.5$ & $355.6 \pm 19.2$ & $250.0 \pm 16.7$ \\
+GRU & $0.992 \pm 0.129$ & $6.0 \pm 2.0$ & $7.7 \pm 3.5$ & $311.1 \pm 19.2$ & $211.1 \pm 19.2$ \\
+\bottomrule
+\end{tabular}}
+\ifdim\wd0>\linewidth\resizebox{\linewidth}{!}{\usebox0}\else\usebox0\fi
+\end{table}

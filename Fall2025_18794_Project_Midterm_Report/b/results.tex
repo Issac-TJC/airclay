@@ -1,0 +1,69 @@
+\subsection{Recognition and continuous events}\label{sec:recognition}
+Test evaluation covers p01's two sessions, 35,080 resampled frames, and 120
+intended-operation events under the fixed split in Section~\ref{sec:baseline}.
+Table~\ref{tab:recognition} reports raw predictions; Table~\ref{tab:events} uses
+post-controller events. Consecutive non-idle samples of one class form an event.
+In chronological truth order, each event is greedily matched to the unused
+same-class prediction with greatest positive overlap. Unmatched predictions are
+false operations; unmatched truth events are misses. False operations/minute
+includes idle time. Early release means ending over 100 ms early. Delays are
+predicted minus annotated boundaries, with medians over matched events only.
+Learned results are means and sample SDs across seeds, including warm-up frames;
+training-window validation excludes warm-up and is a different measurement.
+
+\input{b/tables/recognition.tex}
+\input{b/tables/events.tex}
+
+GRU achieved raw Macro-F1 $0.925\pm0.006$ and $0.992\pm0.129$ false operations/min,
+a 75.5\% reduction versus Rules, with unchanged mean misses ($6.0\pm2.0$ of 120).
+Idle recall increased from 0.817 to 0.949 and resize recall from 0.910 to 0.951;
+mean sculpt/orbit recall changed little. Costs remained: early releases increased
+from two to $7.7\pm3.5$, and mean median offset delay from 133.3 to 211.1 ms.
+MLP improved raw classification but reduced post-controller Macro-F1 from 0.847
+to $0.811\pm0.038$ and increased misses to $11.7\pm4.5$. GRU's post-controller
+F1 was $0.874\pm0.010$. Thus raw F1 alone does not establish better continuous
+interaction. Figure~\ref{fig:b-confusion} fixes seed 42 rather than selecting the
+best test seed. C's TCN results remain to be integrated under the same protocol.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{b/figures/confusion_seed42.pdf}
+\caption{Raw test confusion matrices on p01: Rules, MLP seed 42, and GRU seed 42.
+These are individual runs; learned table entries aggregate all three seeds.
+The three-panel B figure does not yet include C's TCN.}
+\label{fig:b-confusion}
+\end{figure}
+
+\paragraph{Compute and response.}
+Isolated CPU median costs were 0.0012 ms for rule intent, 0.0245 ms for MLP, and
+0.3802 ms for GRU on the user-identified Apple M4 (one thread, batch one, 200
+warm-up and 2,000 measured calls; learned seed 42). Learned timing measures
+forward calls on prebuilt tensors; Rules excludes arbitration. It excludes
+camera capture, feature extraction, transport, and rendering. GRU's 311.1 ms
+mean median onset delay therefore cannot be explained by forward computation
+alone. The 200 ms arbitration is a substantial fixed wait, but no ablation here
+isolates its contribution. These costs are not end-to-end latency.
+
+\paragraph{Two failure cases.}
+In p01\_s02 at 133.212--137.545 s, all 130 evaluated frames were resize.
+GRU seed 42 correctly predicted resize on 121/130 frames, yet its controller
+remained in an earlier orbit mode for all 130 because active-mode locking
+required release before switching. MLP showed the same lock; Rules output
+resize on 118/130 controller frames. At 97.863--101.629 s, 109/113 frames were
+sculpt and four idle: MLP predicted resize on 92/113 raw frames and its controller
+stayed resize throughout. Rules stayed sculpt, while GRU's controller was idle
+on 83/113 frames. These examples show both wrong-mode persistence and the cost
+of conservative rejection. Times refer to the accepted landmark timeline;
+timestamped clips and source-frame maps accompany the B handoff. Cases were
+selected for explanation after testing, not for retuning.
+
+\paragraph{Scope and limitations.}
+These are offline results on one held-out participant. Sample SD across three
+training seeds measures training variation, not cross-user uncertainty or a
+confidence interval. The MLP/GRU comparison changes model capacity as well as
+temporal context. Accepted labels and release hand identities are treated as
+ground truth. Shared controller settings retain different rule/learned release
+semantics, and rule selection optimized raw F1 rather than minimum false-operation
+rate. The evidence does not establish live usability or camera-to-display latency.
+All six checkpoints, full per-seed reports, source/data/configuration hashes, and
+the pre-test freeze manifest are included in the separate B evidence handoff.

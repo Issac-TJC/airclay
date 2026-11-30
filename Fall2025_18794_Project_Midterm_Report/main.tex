@@ -59,39 +59,39 @@
 \begin{document}
 \maketitle
 
-\ifdraftnotes
-\begin{tcolorbox}[title={Team working draft | Due Friday evening, October 23, 2026}]
-The main text is the report; blue boxes are instructions for completing it, not
-statements of contributions already made. Assign names to roles A--E below, then
-follow the task cards in the corresponding sections. Each member records two
-sessions and checks the next member's labels: A checks B, through to E checking A.
-Each owner supplies ready-to-use analysis, figures, and source evidence; E integrates
-and formats them. Budget 10--14 hours per main task plus about 2 hours for recording
-and cross-checking. These are estimates, not hours already worked.
+% \ifdraftnotes
+% \begin{tcolorbox}[title={Team working draft | Due Friday evening, October 23, 2026}]
+% The main text is the report; blue boxes are instructions for completing it, not
+% statements of contributions already made. Assign names to roles A--E below, then
+% follow the task cards in the corresponding sections. Each member records two
+% sessions and checks the next member's labels: A checks B, through to E checking A.
+% Each owner supplies ready-to-use analysis, figures, and source evidence; E integrates
+% and formats them. Budget 10--14 hours per main task plus about 2 hours for recording
+% and cross-checking. These are estimates, not hours already worked.
 
-\medskip
-\begin{tabularx}{\linewidth}{@{}p{0.14\linewidth}Y p{0.25\linewidth}@{}}
-\toprule
-Role / name & Main work and report sections & Milestones \\
-\midrule
-A: \underline{\hspace{1cm}} & Data, splits, metric aggregation; \S\ref{sec:data}, \S\ref{sec:recognition} & Tue: data; Thu: summary \\
-B: \underline{\hspace{1cm}} & Rules, MLP, GRU; \S\ref{sec:baseline}, \S\ref{sec:recognition} & Tue: initial runs; Thu: final results \\
-C: \underline{\hspace{1cm}} & Causal TCN; \S\ref{sec:tcn} and its results & Wed: validation; Thu: results \\
-D: \underline{\hspace{1cm}} & Raw landmarks, filters, ablations; \S\ref{sec:filter}, \S\ref{sec:ablation} & Mon: recording format; Thu: results \\
-E: \underline{\hspace{1cm}} & Replay, system experiments, integration; \S\ref{sec:system}, \S\ref{sec:discussion} & Thu: experiments; Fri: final report \\
-\bottomrule
-\end{tabularx}
+% \medskip
+% \begin{tabularx}{\linewidth}{@{}p{0.14\linewidth}Y p{0.25\linewidth}@{}}
+% \toprule
+% Role / name & Main work and report sections & Milestones \\
+% \midrule
+% A: Zhijian & Data, splits, metric aggregation; \S\ref{sec:data}, \S\ref{sec:recognition} & Tue: data; Thu: summary \\
+% B: Issac & Rules, MLP, GRU; \S\ref{sec:baseline}, \S\ref{sec:recognition} & Tue: initial runs; Thu: final results \\
+% C: Caleb & Causal TCN; \S\ref{sec:tcn} and its results & Wed: validation; Thu: results \\
+% D: Xinyu & Raw landmarks, filters, ablations; \S\ref{sec:filter}, \S\ref{sec:ablation} & Mon: recording format; Thu: results \\
+% E: Milo & Replay, system experiments, integration; \S\ref{sec:system}, \S\ref{sec:discussion} & Thu: experiments; Fri: final report \\
+% \bottomrule
+% \end{tabularx}
 
-\medskip
-\textbf{Status convention:} Change ``planned'' or ``not yet evaluated'' only after
-obtaining evidence. In tables, \missing{} means unmeasured, not zero. Move new
-methods that have not passed validation by Wednesday to future work.
-\textbf{Compilation:} Use XeLaTeX or Tectonic. Change
-\code{\draftnotestrue} to \code{\draftnotesfalse} at the top of the source to hide
-all task guidance. The report must still disclose unfinished work. Target 4--5
-pages of main text, excluding references.
-\end{tcolorbox}
-\fi
+% \medskip
+% \textbf{Status convention:} Change ``planned'' or ``not yet evaluated'' only after
+% obtaining evidence. In tables, \missing{} means unmeasured, not zero. Move new
+% methods that have not passed validation by Wednesday to future work.
+% \textbf{Compilation:} Use XeLaTeX or Tectonic. Change
+% \code{\draftnotestrue} to \code{\draftnotesfalse} at the top of the source to hide
+% all task guidance. The report must still disclose unfinished work. Target 4--5
+% pages of main text, excluding references.
+% \end{tcolorbox}
+% \fi
 
 \section{Introduction}
 AirClay investigates whether an ordinary RGB webcam can support reliable, continuous
@@ -107,23 +107,33 @@ camera-space displacement. This midterm establishes the prerequisite baseline:
 causal landmark processing, rule-based and learned intent interfaces, a shared
 interaction state machine, and Blender mesh control. The current sculpting motion
 is planar; neither user-adapted recognition nor camera-space depth has been validated.
-We separate implemented functionality, synthetic integration evidence, and planned
-human evaluation throughout this report.
+% Content revision: Distinguish completed offline experiments from pending live evaluation.
+% We separate implemented functionality, synthetic integration evidence, and planned
+% human evaluation throughout this report.
+We distinguish completed offline evaluation on human recordings, historical synthetic
+integration checks, and live user-task measurements that remain pending.
 
 In response to proposal feedback, the immediate research questions are whether a
 causal temporal model improves continuous intent recognition over static baselines,
 and whether filtering reduces unintended operations without excessive delay.
 Recorded-landmark replay provides a reproducible fallback for interactive testing.
-The existing evidence establishes a working software pipeline, not improved human
-recognition or successful few-shot, depth-aware sculpting.
+% Content revision: Summarize measured findings without claiming live or broad user validation.
+% The existing evidence establishes a working software pipeline, not improved human
+% recognition or successful few-shot, depth-aware sculpting.
+On one held-out participant, GRU achieved the highest mean raw Macro-F1 (0.925)
+and reduced false operations from 4.053/min with Rules to 0.992/min, while increasing
+early releases and offset delay (Section~\ref{sec:recognition}). Filtering reduced
+fast landmark variation but had little effect on event errors under the tested
+rule configuration (Section~\ref{sec:ablation}). These offline results do not yet
+establish broad user generalization, live task success, or few-shot, depth-aware sculpting.
 
-\workitem{I1 | Base the conclusions on the results}
-{E; each experiment owner contributes one finding.}
-{After completing the tables, update the final paragraph of this section to summarize what was actually found.}
-{Keep the research questions open until measured. Do not prewrite claims that TCN is better, Kalman filtering works, or the real-time targets have been met.}
-{Two or three summary sentences, each supported by a table or a documented failure case.}
-{Replace the final two sentences of this section and update the Discussion consistently.}
-{Friday, Oct. 23: the results, summary, and completion status agree.}
+% \workitem{I1 | Base the conclusions on the results}
+% {E; each experiment owner contributes one finding.}
+% {After completing the tables, update the final paragraph of this section to summarize what was actually found.}
+% {Keep the research questions open until measured. Do not prewrite claims that TCN is better, Kalman filtering works, or the real-time targets have been met.}
+% {Two or three summary sentences, each supported by a table or a documented failure case.}
+% {Replace the final two sentences of this section and update the Discussion consistently.}
+% {Friday, Oct. 23: the results, summary, and completion status agree.}
 
 \section{Related Work}
 \paragraph{Continuous gesture recognition and landmarks.}
@@ -165,10 +175,17 @@ controlled alternative for sequence modeling \citep{bai2018}; Transformers
 \citep{vaswani2017} are a later candidate requiring causal masking, suitable training
 data, and latency measurements. Neither architecture automatically provides usable
 pretraining. Interactive filtering research makes the jitter--lag tradeoff explicit
-\citep{casiez2012}. In response to the proposal feedback, we will compare a causal
-TCN and None/EMA/Kalman filtering under fixed conditions, measuring operational
-errors alongside classification quality and delay. The 1 Euro filter motivates this
-tradeoff; it is not an implemented AirClay filter or a completed comparison.
+% Content revision: Replace planned comparisons with completed experiments and qualify configuration scope.
+% \citep{casiez2012}. In response to the proposal feedback, we will compare a causal
+% TCN and None/EMA/Kalman filtering under fixed conditions, measuring operational
+% errors alongside classification quality and delay. The 1 Euro filter motivates this
+% tradeoff; it is not an implemented AirClay filter or a completed comparison.
+\citep{casiez2012}. In response to the proposal feedback, we evaluated a causal
+TCN alongside the existing classifiers and compared None/EMA/Kalman filtering
+with the rule backend. Each comparison fixes its own evaluation configuration,
+as documented in Sections~\ref{sec:recognition} and~\ref{sec:ablation}, and reports
+operational errors alongside classification quality or trajectory stability and delay.
+The 1 Euro filter motivates this tradeoff but is not implemented or evaluated in AirClay.
 
 \paragraph{Monocular depth and interacting hands.}
 MobRecon targets efficient, temporally coherent single-view hand reconstruction
@@ -185,58 +202,62 @@ comparisons from the proposal as future work: current planar control and local
 MediaPipe coordinates do not establish shared camera-space depth or metric accuracy.
 
 \section{Methods}
-\subsection{Implemented causal pipeline and baselines}\label{sec:baseline}
-The front end uses MediaPipe 0.10.21 with up to two hands and 21 landmarks per hand.
-Frames are mirrored once. Handedness and wrist continuity maintain left/right slots.
-The current tracker applies an exponential moving average (EMA), with
-$\hat p_t=0.45p_t+0.55\hat p_{t-1}$, only across gaps shorter than 150 ms.
-A causal 30 Hz resampler uses the most recent available observation and marks stale
-observations invalid; it does not interpolate using future frames.
+% Content revision: Retire the superseded methods subsection and duplicate pipeline figure; retain the updated input below.
+% \subsection{Implemented causal pipeline and baselines}\label{sec:baseline}
+% The front end uses MediaPipe 0.10.21 with up to two hands and 21 landmarks per hand.
+% Frames are mirrored once. Handedness and wrist continuity maintain left/right slots.
+% The current tracker applies an exponential moving average (EMA), with
+% $\hat p_t=0.45p_t+0.55\hat p_{t-1}$, only across gaps shorter than 150 ms.
+% A causal 30 Hz resampler uses the most recent available observation and marks stale
+% observations invalid; it does not interpolate using future frames.
+%
+% For each hand, we concatenate 63 wrist-centered, palm-normalized local coordinates,
+% two image-space wrist coordinates, two wrist velocities, a pinch ratio, and a presence
+% indicator. Two-hand wrist distance and its velocity yield a 140-dimensional feature
+% vector. Features are ordered by dominant/non-dominant role; left-hand chirality is
+% canonicalized. Invalid hands contribute zeros with an absent presence indicator.
+%
+% The rule baseline uses the image-space pinch ratio
+% \begin{equation}
+%  r_t=\frac{\|u_{4,t}-u_{8,t}\|_2}{\max(\|u_{0,t}-u_{9,t}\|_2,10^{-5})},
+%  \qquad \mathcal{Y}=\{\mathrm{idle},\mathrm{sculpt},\mathrm{orbit},\mathrm{resize}\}.
+% \end{equation}
+% Pinch closes below 0.30 and opens above 0.45. The active hand role determines sculpt
+% or orbit; two closed pinches request resize. The MLP uses the current frame's 135
+% non-velocity features, one 128-unit ReLU hidden layer, dropout 0.2, and four logits.
+% The unidirectional GRU uses 24 frames, two 128-unit recurrent layers, dropout 0.2,
+% and a linear head on the last output. Learned inference currently takes the largest
+% logit and returns idle during window warm-up; probability smoothing and calibrated
+% unknown-gesture rejection are not implemented.
+%
+% Implemented training uses inverse-frequency weighted cross-entropy, AdamW at
+% $10^{-3}$, batch size 64, gradient clipping at 1, and validation Macro-F1 early
+% stopping (patience 8, maximum 50 epochs). Existing trained weights are synthetic
+% smoke-test artifacts, not human-trained models.
+%
+% \begin{figure}[htbp]
+% \centering
+% \fbox{\begin{minipage}{0.95\linewidth}\centering
+% RGB webcam $\rightarrow$ fixed landmarks and hand identity $\rightarrow$ causal features\\[3pt]
+% Rules / MLP / GRU $\rightarrow$ shared state machine $\rightarrow$ local UDP\\[3pt]
+% $\rightarrow$ Blender ray selection, planar deformation, orbit, and brush resize\\[3pt]
+% Recorded landmarks $\rightarrow$ the same feature, intent, and control path\\[3pt]
+% \textit{Planned comparisons: causal TCN and alternative landmark filters.}
+% \end{minipage}}
+% \caption{Implemented pipeline and replay fallback. Proposed comparisons are explicitly marked.}
+% \label{fig:pipeline}
+% \end{figure}
 
-For each hand, we concatenate 63 wrist-centered, palm-normalized local coordinates,
-two image-space wrist coordinates, two wrist velocities, a pinch ratio, and a presence
-indicator. Two-hand wrist distance and its velocity yield a 140-dimensional feature
-vector. Features are ordered by dominant/non-dominant role; left-hand chirality is
-canonicalized. Invalid hands contribute zeros with an absent presence indicator.
 
-The rule baseline uses the image-space pinch ratio
-\begin{equation}
- r_t=\frac{\|u_{4,t}-u_{8,t}\|_2}{\max(\|u_{0,t}-u_{9,t}\|_2,10^{-5})},
- \qquad \mathcal{Y}=\{\mathrm{idle},\mathrm{sculpt},\mathrm{orbit},\mathrm{resize}\}.
-\end{equation}
-Pinch closes below 0.30 and opens above 0.45. The active hand role determines sculpt
-or orbit; two closed pinches request resize. The MLP uses the current frame's 135
-non-velocity features, one 128-unit ReLU hidden layer, dropout 0.2, and four logits.
-The unidirectional GRU uses 24 frames, two 128-unit recurrent layers, dropout 0.2,
-and a linear head on the last output. Learned inference currently takes the largest
-logit and returns idle during window warm-up; probability smoothing and calibrated
-unknown-gesture rejection are not implemented.
+% \workitem{M1 | Train the existing baselines fairly}
+% {B (name to be assigned); depends on A's fixed split and D's shared preprocessing.}
+% {Run rules, MLP, and GRU. Keep the existing architectures and first check that labels, features, and online inference agree.}
+% {Use EMA inputs derived from raw landmarks ($\alpha=0.45$) and the same state machine for the main comparison. Train learned models with seeds 42/43/44 for at most 50 epochs; choose rule thresholds on validation data only. Do not use \code{--allow-synthetic} for reported human results. Although the MLP sees only the final frame, retain and document its current 24-frame warm-up.}
+% {Save \code{best.pt}, \code{training.json}, \code{split.json}, evaluation JSON, confusion matrices, configuration, and source version for each run. Rules need no repeated training.}
+% {Check this subsection against the final configuration; complete Tables~\ref{tab:recognition} and~\ref{tab:events} and the associated failure analysis.}
+% {Initial results by Tuesday, Oct. 20; all three seeds by Thursday, Oct. 22. Tune using \code{evaluate --partition val}; evaluate test only after freezing the configuration.}
 
-Implemented training uses inverse-frequency weighted cross-entropy, AdamW at
-$10^{-3}$, batch size 64, gradient clipping at 1, and validation Macro-F1 early
-stopping (patience 8, maximum 50 epochs). Existing trained weights are synthetic
-smoke-test artifacts, not human-trained models.
-
-\begin{figure}[htbp]
-\centering
-\fbox{\begin{minipage}{0.95\linewidth}\centering
-RGB webcam $\rightarrow$ fixed landmarks and hand identity $\rightarrow$ causal features\\[3pt]
-Rules / MLP / GRU $\rightarrow$ shared state machine $\rightarrow$ local UDP\\[3pt]
-$\rightarrow$ Blender ray selection, planar deformation, orbit, and brush resize\\[3pt]
-Recorded landmarks $\rightarrow$ the same feature, intent, and control path\\[3pt]
-\textit{Planned comparisons: causal TCN and alternative landmark filters.}
-\end{minipage}}
-\caption{Implemented pipeline and replay fallback. Proposed comparisons are explicitly marked.}
-\label{fig:pipeline}
-\end{figure}
-
-\workitem{M1 | Train the existing baselines fairly}
-{B (name to be assigned); depends on A's fixed split and D's shared preprocessing.}
-{Run rules, MLP, and GRU. Keep the existing architectures and first check that labels, features, and online inference agree.}
-{Use EMA inputs derived from raw landmarks ($\alpha=0.45$) and the same state machine for the main comparison. Train learned models with seeds 42/43/44 for at most 50 epochs; choose rule thresholds on validation data only. Do not use \code{--allow-synthetic} for reported human results. Although the MLP sees only the final frame, retain and document its current 24-frame warm-up.}
-{Save \code{best.pt}, \code{training.json}, \code{split.json}, evaluation JSON, confusion matrices, configuration, and source version for each run. Rules need no repeated training.}
-{Check this subsection against the final configuration; complete Tables~\ref{tab:recognition} and~\ref{tab:events} and the associated failure analysis.}
-{Initial results by Tuesday, Oct. 20; all three seeds by Thursday, Oct. 22. Tune using \code{evaluate --partition val}; evaluate test only after freezing the configuration.}
+\input{b 2/methods.tex}
 
 \subsection{Interaction state machine and mesh control}
 All backends share a state machine with neutral re-arming, a 200 ms two-hand
@@ -259,137 +280,288 @@ Blender units. Orbit changes the view; resize changes the brush, not object scal
 Only one interaction mode is active at a time. Completed operations enter a bounded
 undo/redo history; interrupted edits can be restored from their snapshots.
 
-\subsection{Human data and evaluation protocol (planned)}\label{sec:data}
-The pilot will include the five team members, each contributing two sessions.
-Each session targets 20 instances of each active intent and two minutes of natural
-motion. Prompt times supply rough labels only; a second member checks actual intent
-boundaries. With seed 42, participants will be split into three training, one
-validation, and one test subject before window generation. All sessions of a person
-stay in one partition. This is a small pilot with only one held-out test person,
-not a population-level generalization study.
+\subsection{Human data and evaluation protocol}\label{sec:data}
+We collected two sessions from each of the five team members, totaling 98,285
+frames and 94.67 minutes. Each session contains 20 labeled instances of sculpt,
+orbit, and resize. Idle includes pauses between actions and natural hand motion.
+We checked the labels against the reference videos and used landmark timestamps
+for evaluation. Table~\ref{tab:data} summarizes the data before resampling.
 
-\workitem{M2 | Record, annotate, and inventory the data}
-{A (name to be assigned); everyone records and cross-checks labels. First wait for D to verify raw-landmark storage.}
-{Record two independent sessions per person with fixed dominant-hand settings, hardware, and camera configuration. Log actual resolution, frame rate, environment, and anomalies. Include natural motion, brief occlusion, leaving/re-entering the frame, and hand crossings alongside the guided actions.}
-{Use \code{smoothing=1.0} to save identity-assigned landmarks without application-level EMA; this does not disable MediaPipe internal temporal processing. Save the recording configuration and derive all filters from the same raw recordings. Run \code{airclay record --subject p01 --session s01 --guided --video}, placing the global \code{--config} option before record; change IDs for other recordings. Review labels with \code{airclay annotate}; rule-trigger times are not ground truth. Video is only a reference; landmark timestamps are authoritative.}
-{Raw recordings, reviewed labels, recording configuration, and per-class counts and durations. Run \code{airclay split data --output data/split.json --seed 42} for a 3/1/1 split; ensure data contains only the intended recordings from these five people.}
-{Replace the planned description with actual participant, session, frame, and class counts, durations, and anonymized split membership. If collection falls short, report the actual counts rather than inventing samples.}
-{Tuesday, Oct. 20: ten sessions from five people have been cross-checked, all four classes appear in training, and neither subjects nor adjacent windows leak across partitions.}
+\begin{table}[htbp]
+\caption{Recorded data before resampling.}
+\label{tab:data}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Class & Captured frames & Duration (s) & Active events \\
+\midrule
+Idle & 56,785 & 3316.48 & N/A \\
+Sculpt & 14,191 & 807.51 & 200 \\
+Orbit & 13,929 & 794.63 & 200 \\
+Resize & 13,380 & 761.86 & 200 \\
+\midrule
+Total & 98,285 & 5680.49 & 600 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Causal TCN comparison (planned)}\label{sec:tcn}
-The planned TCN will consume the same 24-frame, 140-dimensional sequence and predict
-the final frame's intent. Residual dilated convolutions will use left padding only;
-normalization must not aggregate future timesteps. The comparison will hold the
-front end, training split, state machine, and evaluation protocol fixed. No TCN
-implementation or measured advantage is claimed at this stage.
+Using split seed 42, we assigned p05, p03, and p04 to training, p02 to validation,
+and p01 to testing. We kept both sessions of each person together and split the
+data before creating windows. The test set contains 35,080 resampled frames and
+120 events over 19.49 minutes. All three training seeds use this same split, so
+their variation does not measure performance differences across test participants.
 
-\workitem{M3 | Add a causal TCN; defer the Transformer}
-{C (name to be assigned); depends on A's split and D's shared EMA data. Use the same evaluation scripts as B.}
-{Implement a lightweight TCN and extend model selection and checkpoint validation for train/evaluate/track/replay. The current CLI only supports rules/mlp/gru; a tcn command is not available yet.}
-{Suggested starting point: a 140-to-64 projection, three residual blocks with two causal kernel-3 convolutions each, dilation 1/2/4, ReLU, dropout 0.2, and a four-class linear head on the final timestep. Use left padding only and no normalization across time. Keep the visible history at 24 frames and use B's training budget, three seeds, and warm-up policy. Adjust architecture on validation data only.}
-{Configuration, code version, parameter count, three-seed checkpoints and evaluation results. Check output shapes, checkpoint round trips, invariance of earlier outputs to changes in future inputs, and agreement between batch and online features.}
-{Replace the planned description with the final architecture and supporting citation. Complete Tables~\ref{tab:recognition} and~\ref{tab:events}; discuss accuracy alongside parameter count and time, rather than selecting only the highest score.}
-{Basic validation by Wednesday, Oct. 21; results by Thursday, Oct. 22. If unfinished, retain planned status and missing values without blocking the three existing baselines.}
+All four methods use the same EMA-filtered landmarks ($\alpha=0.45$), followed by
+causal resampling at 30 Hz. The filter resets at take boundaries and capture gaps
+of at least 150 ms. The team confirmed that capture smoothing was set to 1.0,
+although saved capture settings are missing for p04 and p05. The dataset also
+includes documented hand-identity corrections.
 
-\subsection{Filtering comparison (planned)}\label{sec:filter}
-The existing EMA will be compared with no additional application-level smoothing
-and a constant-velocity Kalman filter. All variants must start from the same
-unsmoothed, identity-assigned observations. Each recording will reset filter state;
-missing detections must remain missing rather than become invented valid hands.
-The first comparison will hold the rule backend fixed to isolate the filter's
-effect. Image-space jitter will be reported in normalized image coordinates,
-not millimeters without calibration.
+% \workitem{M2 | Record, annotate, and inventory the data}
+% {A (name to be assigned); everyone records and cross-checks labels. First wait for D to verify raw-landmark storage.}
+% {Record two independent sessions per person with fixed dominant-hand settings, hardware, and camera configuration. Log actual resolution, frame rate, environment, and anomalies. Include natural motion, brief occlusion, leaving/re-entering the frame, and hand crossings alongside the guided actions.}
+% {Use \code{smoothing=1.0} to save identity-assigned landmarks without application-level EMA; this does not disable MediaPipe internal temporal processing. Save the recording configuration and derive all filters from the same raw recordings. Run \code{airclay record --subject p01 --session s01 --guided --video}, placing the global \code{--config} option before record; change IDs for other recordings. Review labels with \code{airclay annotate}; rule-trigger times are not ground truth. Video is only a reference; landmark timestamps are authoritative.}
+% {Raw recordings, reviewed labels, recording configuration, and per-class counts and durations. Run \code{airclay split data --output data/split.json --seed 42} for a 3/1/1 split; ensure data contains only the intended recordings from these five people.}
+% {Replace the planned description with actual participant, session, frame, and class counts, durations, and anonymized split membership. If collection falls short, report the actual counts rather than inventing samples.}
+% {Tuesday, Oct. 20: ten sessions from five people have been cross-checked, all four classes appear in training, and neither subjects nor adjacent windows leak across partitions.}
 
-\workitem{M4 | Preserve raw inputs before comparing filters}
-{D (name to be assigned); provide A/B/C with a reusable preprocessing contract on Monday.}
-{Verify that \code{smoothing=1.0} disables application-level EMA. Derive None, EMA, and Kalman versions from the raw data, preserving the originals. Current record saves camera-processed points and evaluate does not automatically refilter them; add consistent offline/online preprocessing.}
-{Hold raw hand identities, timestamps, validity, and labels fixed; change only coordinate processing. Reset at each recording and after long losses, and never smooth across people or sessions. Fix EMA at 0.45. Use position and velocity states per coordinate for Kalman filtering, update with actual time intervals, and choose and save Q/R on validation data only. Applying Kalman on top of EMA is not the intended same-input comparison.}
-{Three derived-data manifests, parameters, and source versions; trajectory comparisons for stationary, fast-motion, and brief-occlusion intervals. Document the identity-assignment/filtering order and check numerical agreement between online and offline processing.}
-{Describe Kalman states, observations, initialization, and loss handling. Complete Table~\ref{tab:ablation} and explain whether lower jitter costs more lag or more missed operations.}
-{Raw recording verified Monday, Oct. 19; methods validated Wednesday, Oct. 21; results Thursday, Oct. 22. Leave unvalidated filters as planned work.}
+\subsection{Causal TCN comparison}\label{sec:tcn}
+We implemented a strictly causal temporal convolutional network (TCN) using the
+same 24-frame, 140-dimensional feature windows as the GRU. A pointwise
+$140\rightarrow64$ projection feeds three residual blocks. Each block contains two
+kernel-3 causal convolutions with dilation 1, 2, or 4, followed by ReLU and dropout
+0.2. Convolutions use explicit left padding only, and the network has no
+normalization that aggregates across time. A 64-to-4 linear head produces logits at
+every timestep; normal inference uses the final timestep after the 24-frame warm-up.
+% Content revision: Avoid duplicated author attribution in the citation.
+% This design follows the use of dilated causal convolution and residual connections
+% for sequence modeling described by Bai et al.~\citep{bai2018}. The resulting model
+% has 83,396 trainable parameters.
+This design follows the use of dilated causal convolution and residual connections
+for sequence modeling described by \citet{bai2018}. The resulting model
+has 83,396 trainable parameters.
+
+The TCN used the same EMA 0.45 inputs, subject split, weighted cross-entropy,
+optimizer, training budget, and post-classification controller as the other learned
+baselines. We trained seeds 42, 43, and 44 for at most 50 epochs and selected each
+checkpoint by validation Macro-F1 with patience 8; the selected checkpoints occurred
+at epochs 6, 7, and 3. Test evaluation began only after the architecture and training
+configuration were frozen. The implementation supports training, evaluation, replay,
+and live tracking through the existing model interface. Automated checks cover output
+shape, preservation of sequence length, invariance of earlier outputs to changes in
+future inputs, checkpoint round trips and schema rejection, batch/online feature
+agreement, and the 23/24-frame warm-up boundary.
+
+On the held-out p01 sessions, the TCN achieved raw Macro-F1
+$0.915\pm0.021$. Mean recall was $0.933\pm0.034$ for idle,
+$0.911\pm0.032$ for sculpt, $0.928\pm0.011$ for orbit, and
+$0.956\pm0.004$ for resize. It therefore exceeded Rules and MLP in overall
+Macro-F1, but remained below the GRU's $0.925\pm0.006$. The TCN used 59.0\% fewer
+parameters than the GRU and required 0.349 ms per forward pass on the common Apple
+M1 Pro CPU benchmark, compared with 0.466 ms for the GRU.
+
+After the shared controller, the TCN produced $1.385\pm0.711$ false operations per
+minute, $8.67\pm0.58$ misses, and $8.33\pm1.53$ early releases out of 120 annotated
+events per run. Its mean per-run median onset and offset delays were
+$311.1\pm19.2$ ms and $222.2\pm38.5$ ms. Thus, the TCN reduced false activation
+substantially relative to Rules and MLP, but did not outperform the GRU in either
+mean Macro-F1 or event quality. These results use one held-out participant; variation
+across seeds reflects optimization variability rather than cross-participant
+uncertainty, and test failures were retained for analysis rather than model tuning.
+
+\subsection{Filtering comparison}\label{sec:filter}
+All three variants start from the same identity-assigned landmarks, recorded with
+\code{smoothing=1.0} so that no application-level EMA is applied (MediaPipe's internal
+temporal processing remains). Hand identities are assigned first; each filter then runs
+per hand on the image and world landmarks and changes only coordinates, while identities,
+timestamps, validity, and labels are copied unchanged. Filter state resets at every
+recording take and whenever the same hand has not been observed for 150 ms; missing
+detections stay missing and are never interpolated. EMA computes
+$\hat p_t=\alpha p_t+(1-\alpha)\hat p_{t-1}$ with the live default $\alpha=0.45$.
+The Kalman filter gives each coordinate a constant-velocity state (position and velocity),
+predicts over the actual interval $\Delta t$ (in seconds) between two observations of the
+same hand, and uses white-acceleration process noise
+$Q=q\begin{bmatrix}\Delta t^3/3 & \Delta t^2/2\\ \Delta t^2/2 & \Delta t\end{bmatrix}$
+and a fixed measurement noise $R=9\times10^{-6}$, so only the ratio $q/R$ is tuned.
+A reset sets the position to the measurement, the velocity to zero, and the covariance to
+$\mathrm{diag}(R,1)$. We chose $q=3\times10^{-3}$ from nine values between $10^{-5}$ and
+$10^{-1}$ by the lowest sum of false operations and misses on the validation participant
+only. Its steady-state position gain is 0.38 at 30 frames/s and 0.55 at 15 frames/s.
+This matters because the webcam delivered 15--22 frames/s in the evaluated sessions and up
+to 27 frames/s in the stationary and fast-motion clips, rather than the configured 30.
+% Content revision: Clarify the scope of the six-session consistency check within the ten-session dataset.
+% Offline EMA output is identical to the live \code{HandMatcher} on \texttt{p01\_s01}. In the
+% other five sessions, 2--11\% of hand observations differ; these sessions contain frames
+% where live matching assigns hand identities differently from the recording, whereas the
+% offline filters keep the recorded identities.
+Offline EMA output is identical to the live \code{HandMatcher} on \texttt{p01\_s01}.
+In the five other sessions included in this check, 2--11\% of hand observations differ;
+these sessions contain frames where live matching assigns hand identities differently
+from the recording, whereas the offline filters keep the recorded identities.
+
+% \workitem{M4 | Preserve raw inputs before comparing filters}
+% {D (name to be assigned); provide A/B/C with a reusable preprocessing contract on Monday.}
+% {Verify that \code{smoothing=1.0} disables application-level EMA. Derive None, EMA, and Kalman versions from the raw data, preserving the originals. Current record saves camera-processed points and evaluate does not automatically refilter them; add consistent offline/online preprocessing.}
+% {Hold raw hand identities, timestamps, validity, and labels fixed; change only coordinate processing. Reset at each recording and after long losses, and never smooth across people or sessions. Fix EMA at 0.45. Use position and velocity states per coordinate for Kalman filtering, update with actual time intervals, and choose and save Q/R on validation data only. Applying Kalman on top of EMA is not the intended same-input comparison.}
+% {Three derived-data manifests, parameters, and source versions; trajectory comparisons for stationary, fast-motion, and brief-occlusion intervals. Document the identity-assignment/filtering order and check numerical agreement between online and offline processing.}
+% {Describe Kalman states, observations, initialization, and loss handling. Complete Table~\ref{tab:ablation} and explain whether lower jitter costs more lag or more missed operations.}
+% {Raw recording verified Monday, Oct. 19; methods validated Wednesday, Oct. 21; results Thursday, Oct. 22. Leave unvalidated filters as planned work.}
 
 \section{Results}
 \subsection{Available implementation evidence}
-The Python regression suite passed all 57 tests in the October 19 audit. Historical
+% Content revision: Preserve the reported failure while allowing its long identifier to wrap.
+% The Python regression suite reported 86 passed and 1 failed on October 22, 2026, on macOS 26.6.2, Python 3.12.15, Blender 5.2.2, source commit d2469ef. The failure is \code{tests/test_recording_guide.py::test_guide_uses_instructions_without_launch_commands}. Historical
+The Python regression suite reported 86 passed and 1 failed on October 22, 2026,
+on macOS 26.6.2, Python 3.12.15, Blender 5.2.2, source commit d2469ef.
+The failure is the recording-guide wording check
+\path{tests/test_recording_guide.py::test_guide_uses_instructions_without_launch_commands}.
+Historical
 synthetic Blender integration records demonstrate four committed operations
 (two sculpt edits, orbit, and brush resize), undo/redo, and timeout rollback on a
 10,242-vertex mesh. One saved run reports a 16.48 ms median from message transmission
 to application. This excludes camera capture, landmark inference, intent waiting,
-and final display presentation; it is not end-to-end latency. MLP and GRU training,
-checkpoint loading, and evaluation completed two-epoch synthetic smoke runs. Those
-runs establish pipeline connectivity, not a meaningful ranking of recognition models.
+% Content revision: Distinguish historical synthetic checks from the completed human-data comparison.
+% and final display presentation; it is not end-to-end latency. MLP and GRU training,
+% checkpoint loading, and evaluation completed two-epoch synthetic smoke runs. Those
+% runs establish pipeline connectivity, not a meaningful ranking of recognition models.
+and final display presentation; it is not end-to-end latency. Earlier MLP and GRU
+training, checkpoint loading, and evaluation also completed two-epoch synthetic
+smoke runs. Those historical runs establish pipeline connectivity only; the model
+comparison in Section~\ref{sec:recognition} uses separately trained human-data checkpoints.
 
-\workitem{R1 | Audit evidence and validate the current version}
-{E (name to be assigned); B checks the model pipeline.}
-{Review automated and Blender integration evidence, recording the date, source version, machine, and configuration.}
-{The 57 tests in the text refer to the current \code{.venv/bin/python -m pytest -q} audit. Historical evidence is in \code{runs/plasticity/v1/gui_test.json}: four operations, 16.479 ms, and 10,242 vertices. It has no source-hash field, so it does not establish that every current change was validated. Synthetic training evidence is in \code{runs/smoke_mlp/} and \code{runs/smoke_gru/}; do not use it in the human comparison tables.}
-{Current test logs, version, and conditions. Save any new GUI run in a separate directory without overwriting historical records. If illustrating deformation, use an actual Blender screenshot and identify synthetic or human input in the caption.}
-{Update the test date and actual findings here; there is no need to enumerate every software test in the report.}
-{Thursday, Oct. 22: every number is traceable, and historical checks not rerun remain explicitly historical.}
+% \workitem{R1 | Audit evidence and validate the current version}
+% {E (name to be assigned); B checks the model pipeline.}
+% {Review automated and Blender integration evidence, recording the date, source version, machine, and configuration.}
+% {The 57 tests in the text refer to the current \code{.venv/bin/python -m pytest -q} audit. Historical evidence is in \code{runs/plasticity/v1/gui_test.json}: four operations, 16.479 ms, and 10,242 vertices. It has no source-hash field, so it does not establish that every current change was validated. Synthetic training evidence is in \code{runs/smoke_mlp/} and \code{runs/smoke_gru/}; do not use it in the human comparison tables.}
+% {Current test logs, version, and conditions. Save any new GUI run in a separate directory without overwriting historical records. If illustrating deformation, use an actual Blender screenshot and identify synthetic or human input in the caption.}
+% {Update the test date and actual findings here; there is no need to enumerate every software test in the report.}
+% {Thursday, Oct. 22: every number is traceable, and historical checks not rerun remain explicitly historical.}
 
-\subsection{Recognition and continuous events (not yet evaluated)}\label{sec:recognition}
-No human recognition results are available in the current evidence. Tables
-\ref{tab:recognition} and \ref{tab:events} reserve the planned comparison.
-Frame metrics will report raw classifier outputs, with state-machine outputs
-reported separately. Event metrics use post-controller labels: each ground-truth
-event is greedily matched to the unused same-class prediction with greatest positive
-overlap. Unmatched predictions are false operations; unmatched ground truth events
-are misses. Early release means a matched prediction ends over 100 ms early.
-Onset delay is predicted minus annotated onset and excludes unmatched events, so
-it must always be read alongside misses. Negative delays denote early activation.
+\subsection{Recognition and continuous events}\label{sec:recognition}
+Table~\ref{tab:recognition} reports raw classifier results, and
+% Content revision: Scope the shared settings to the model comparison and distinguish selected thresholds from fixed arbitration.
+% Table~\ref{tab:events} reports events after the controller. All methods use the
+% same controller settings selected on validation data: pinch-close 0.35,
+% pinch-open 0.45, and 200 ms onset arbitration. We reevaluated the existing TCN
+% checkpoints with these settings.
+Table~\ref{tab:events} reports events after the controller. All four methods in
+this model comparison use the same frozen controller configuration: pinch-close 0.35,
+pinch-open 0.45, and 200 ms onset arbitration, with backend-specific release logic
+as described in the Methods. The pinch thresholds were selected on validation data;
+the arbitration duration was retained. We reevaluated the existing TCN checkpoints
+with these settings. The filter and arbitration ablations use the repository-default
+pinch thresholds, as disclosed in Section~\ref{sec:ablation}.
+
+For event evaluation, each annotation is matched to the unused prediction of the
+same class with the largest positive overlap. Unmatched predictions count as false
+operations, and unmatched annotations count as misses. A matched event ending more
+than 100 ms early counts as an early release. Onset and offset delays are predicted
+minus annotated boundary times, using matched events only. We pool delays across
+the two test sessions, take the median for each seed, and report the mean and
+sample standard deviation of these three medians.
 
 \begin{table}[htbp]
-\caption{Planned human classification comparison. \missing{} means not measured.
-Learned metrics will be mean $\pm$ standard deviation across three seeds on the
-same held-out person; this variation does not estimate cross-user uncertainty.}
+\caption{Raw classification on p01. Learned metrics are mean $\pm$ sample SD
+across seeds 42, 43, and 44; Rules is deterministic. Model time is the median
+forward time for seed 42 on one Apple M1 Pro CPU thread with batch size 1.
+Rules has no learned forward pass.}
 \label{tab:recognition}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
  & Macro-F1 & \multicolumn{4}{c}{Per-class recall} & Model time \\
 \cmidrule(lr){3-6}
 Method & & Idle & Sculpt & Orbit & Resize & (ms/frame) \\
 \midrule
-Rules & \missing & \missing & \missing & \missing & \missing & \missing \\
-MLP & \missing & \missing & \missing & \missing & \missing & \missing \\
-GRU & \missing & \missing & \missing & \missing & \missing & \missing \\
-TCN (planned) & \missing & \missing & \missing & \missing & \missing & \missing \\
+Rules & $0.829$ & $0.817$ & $0.890$ & $0.935$ & $0.910$ & N/A \\
+MLP & $0.872 \pm 0.019$ & $0.890 \pm 0.028$ & $0.855 \pm 0.019$ & $0.946 \pm 0.009$ & $0.916 \pm 0.008$ & 0.035 \\
+GRU & $0.925 \pm 0.006$ & $0.949 \pm 0.007$ & $0.894 \pm 0.054$ & $0.935 \pm 0.034$ & $0.951 \pm 0.010$ & 0.466 \\
+TCN & $0.915 \pm 0.021$ & $0.933 \pm 0.034$ & $0.911 \pm 0.032$ & $0.928 \pm 0.011$ & $0.956 \pm 0.004$ & 0.349 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
-\caption{Planned continuous-event comparison after the shared controller.
-Report missed and early-release event counts, not only delay of successful matches.}
+\caption{Events after the shared controller, with 120 annotated events per run.
+Learned values are mean $\pm$ sample SD across three seeds. Delay statistics
+use each run's median over matched events.}
 \label{tab:events}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Method & False ops/min & Misses & Early releases & Onset (ms) & Offset (ms) \\
 \midrule
-Rules & \missing & \missing & \missing & \missing & \missing \\
-MLP & \missing & \missing & \missing & \missing & \missing \\
-GRU & \missing & \missing & \missing & \missing & \missing \\
-TCN (planned) & \missing & \missing & \missing & \missing & \missing \\
+Rules & $4.053$ & $6.00$ & $2.00$ & $433.3$ & $133.3$ \\
+MLP & $2.257 \pm 0.667$ & $11.67 \pm 4.51$ & $6.67 \pm 1.53$ & $355.6 \pm 19.2$ & $250.0 \pm 16.7$ \\
+GRU & $0.992 \pm 0.129$ & $6.00 \pm 2.00$ & $7.67 \pm 3.51$ & $311.1 \pm 19.2$ & $211.1 \pm 19.2$ \\
+TCN & $1.385 \pm 0.711$ & $8.67 \pm 0.58$ & $8.33 \pm 1.53$ & $311.1 \pm 19.2$ & $222.2 \pm 38.5$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 % FILL: Replace the following paragraph with evidence-based analysis after the human runs.
-The recognition hypothesis remains untested. A useful comparison must establish
-whether temporal context helps transitions and ambiguous pinches, whether gains
-persist after the shared controller, and whether fewer false operations are caused
-by missed gestures rather than better rejection.
+GRU had the highest mean raw Macro-F1 (0.925) and the fewest false operations
+(0.992 per minute) on the test participant. Compared with Rules, it reduced false
+operations by 75.5\% while keeping the same mean miss count of 6 out of 120.
+However, early releases increased from 2 to 7.67, and offset delay increased from
+133.3 to 211.1 ms. GRU was better at avoiding unwanted operations but still had
+problems ending gestures at the correct time.
 
-\workitem{R2 | Complete results, confusion matrices, and analysis}
-{A aggregates; B/C supply their results and analysis.}
-{Complete Tables~\ref{tab:recognition} and~\ref{tab:events}, add a composite figure of four confusion matrices, and replace the final paragraph of this subsection.}
-{In the JSON, \code{classification} contains raw predictions, \code{state_classification} contains controller outputs, and \code{events} contains operation metrics; do not mix them. Compute each seed separately, then aggregate; seeds are not additional participants. Also retain per-class precision/F1, wrong-mode counts, ground-truth event totals, and sample supports. Measure pure model time separately on fixed hardware, batch=1, after warm-up: existing classifier logs also include feature processing and sending.}
-{Complete JSON for each model/seed, the aggregation script, confusion matrices, and at least two timestamped failure clips. Use seed=42 for the main figure, not the best-performing seed. State parameter counts and hardware in the text or caption.}
-{Explain which classes are confused, whether temporal models reduce false activations, whether misses increase, and whether the 200 ms arbitration dominates onset delay. Include a finding contrary to expectations if one was actually observed.}
-{Thursday, Oct. 22: test after configuration freeze and report measured results only. Do not use test-set failure cases to retune parameters.}
+MLP also improved raw Macro-F1 over Rules, but its Macro-F1 after the controller
+was lower (0.811 versus 0.847), and its mean miss count rose to 11.67. Its higher
+frame score did not lead to fewer missed gestures.
 
-\subsection{System timing and task completion (not yet evaluated)}\label{sec:system}
+TCN had slightly higher sculpt and resize recall than GRU, but lower overall
+Macro-F1, more missed events, and greater variation across training seeds.
+Figure~\ref{fig:confusion} shows that idle was often confused with orbit:
+Rules made this error on 9.6\% of idle frames, compared with 3.5\% for GRU and
+2.0\% for TCN in seed 42.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/confusion_all_seed42.pdf}
+\caption{Raw confusion matrices for p01 using seed 42. Rows are annotated
+classes and columns are predictions. Cells show counts and row percentages.}
+\label{fig:confusion}
+\end{figure}
+
+Two seed-42 failure clips show errors at different stages. In p01\_s02 at
+133.21--137.55 s, all 130 annotated frames are resize. GRU predicts resize for
+121 frames and orbit for 9, but the controller stays in orbit throughout the clip.
+Once the wrong mode is locked, later correct predictions do not change it.
+
+At 97.86--101.63 s in the same session, the labels contain 109 sculpt frames and
+4 idle frames. MLP predicts resize for 92 of the 113 frames, and the controller
+outputs resize throughout. Here, the error is already present in the classifier
+output. Both intervals use timestamps from the resampled landmark recordings.
+
+MLP, GRU, and TCN have 17,924, 203,268, and 83,396 parameters, respectively.
+We measured forward time on an Apple M1 Pro CPU with one thread, batch size 1,
+and seed-42 checkpoints. Each model received a zero input of shape
+$1\times24\times140$, with 200 warm-up calls and 2,000 measured calls.
+TCN used 59.0\% fewer parameters than GRU and took 0.349 ms per forward pass,
+compared with 0.466 ms for GRU. These times exclude feature extraction, the
+controller, transport, and display.
+
+Both temporal models had a mean median onset delay of 311.1 ms, measured
+on the recorded timeline rather than as camera-to-display latency.
+The rule-backend ablation in Section~\ref{sec:ablation} shows that removing
+the 200 ms arbitration reduces onset delay but increases false operations
+and misses. Its effect on GRU and TCN was not isolated in that ablation.
+
+% \workitem{R2 | Complete results, confusion matrices, and analysis}
+% {A aggregates; B/C supply their results and analysis.}
+% {Complete Tables~\ref{tab:recognition} and~\ref{tab:events}, add a composite figure of four confusion matrices, and replace the final paragraph of this subsection.}
+% {In the JSON, \code{classification} contains raw predictions, \code{state_classification} contains controller outputs, and \code{events} contains operation metrics; do not mix them. Compute each seed separately, then aggregate; seeds are not additional participants. Also retain per-class precision/F1, wrong-mode counts, ground-truth event totals, and sample supports. Measure pure model time separately on fixed hardware, batch=1, after warm-up: existing classifier logs also include feature processing and sending.}
+% {Complete JSON for each model/seed, the aggregation script, confusion matrices, and at least two timestamped failure clips. Use seed=42 for the main figure, not the best-performing seed. State parameter counts and hardware in the text or caption.}
+% {Explain which classes are confused, whether temporal models reduce false activations, whether misses increase, and whether the 200 ms arbitration dominates onset delay. Include a finding contrary to expectations if one was actually observed.}
+% {Thursday, Oct. 22: test after configuration freeze and report measured results only. Do not use test-set failure cases to retune parameters.}
+
+\subsection{System timing and task completion}\label{sec:system}
 The planned task is to create two protrusions, rotate the view, change brush radius,
 make another edit, undo once, and save the mesh. The five team members will receive
 equal practice and complete a rule-based pilot, with time, success, and unintended
@@ -406,119 +578,234 @@ timing is not comparable to camera-to-display latency. \missing{} means unmeasur
 \toprule
 Measurement & Value & Evidence \\
 \midrule
-Python regression tests & 57 passed & Oct.\ 19 audit \\
+Python regression tests & 86 passed, 1 failed & Oct.\ 22 audit, commit d2469ef \\
 Synthetic committed operations & 4 & Saved GUI run \\
 Synthetic send-to-apply median & 16.48 ms & Saved GUI run \\
 Human camera-to-display median / p95 & \missing{} / \missing & Pending \\
-Human effective update rate & \missing & Pending \\
+Camera/landmark processing rate & 15.2 frames/s & runs/midterm/stability.json \\
 Task success / attempts; median duration & \missing{} / \missing{}; \missing & Pending \\
-Ten-minute stability / recovery & \missing & Pending \\
+Live tracking log duration & 597 s & runs/midterm/stability.json \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\workitem{R3 | Validate the system and the replay fallback}
-{E (name to be assigned); everyone performs the fixed task, and B checks timing definitions.}
-{Use the same initial sphere, view, and brush radius. Give each person two minutes of practice and one fixed-task attempt. Also run a continuous 600-second rule-based test with brief hand loss, stream interruption, and recovery; save a reproducible human demonstration. Check Fig.~\ref{fig:pipeline} against the final implementation.}
-{Log with \code{airclay track --backend rules --seconds 600 --output runs/midterm/stability.json}; also save Blender logs and any needed video. \code{airclay replay data/p01_s01 --backend rules} replays landmarks, not arbitrary RGB video. For end-to-end latency, use one external high-frame-rate video showing both hand and screen, annotate at least 20 visible action/response pairs, and report frame rate, event definitions, median, and p95. Leave latency unmeasured if it cannot be independently measured; do not sum stage medians to fabricate end-to-end latency.}
-{Per-person task time, success, unintended undo count excluding the one required undo, wrong modes, and failure reasons. Save logs, video/screenshots, hardware, source version, effective update rate, and loss/interruption recovery records.}
-{Complete Table~\ref{tab:system} and discuss system bottlenecks and failures. If live capture is unavailable or unreliable, demonstrate recorded-landmark replay and identify its input source.}
-{Thursday, Oct. 22: the demonstration is reproducible, tracking/model/send-to-apply/end-to-end times are distinguished, and unavailable measurements remain explicitly unmeasured.}
+To validate the replay fallback, we processed recorded landmarks from session
+\texttt{p01\_s01} (20 rounds, 585 s of recorded data) through the rules backend
+at $4\times$ speed. After replay, the initially spherical mesh (radius 1 m)
+had bounding-box dimensions of $2.06 \times 2.00 \times 1.99$ m, the view
+rotated, and the brush radius changed from 0.25 to 0.22. This confirms
+connectivity from recorded landmarks to Blender.
+% --- Milo, Oct 22: draft for review. Delete this block, or remove the % signs to keep it. ---
+% On October 22, 2026, recorded landmarks from session \code{p01_s01} (20 guided rounds, 585 s) were replayed at $4\times$ through the rules backend. 
+% The 597 s camera run updated at 15.2/s, below the 20 Hz target. Camera-to-display latency was not filmed and is unmeasured.
 
-\section{Ablation Study (planned)}\label{sec:ablation}
-The primary ablation will compare filters with the rule backend and controller held
-fixed. For each participant, separately recorded 10 s stationary-hand intervals
-and repeated fast motion/release intervals will quantify jitter and response.
-For a stationary interval, image-space jitter is
-$J=\sqrt{N^{-1}\sum_t\|u_t-\bar u\|_2^2}$ for the index fingertip, using the same
-valid timestamps across filter variants. This measures repeatability, not absolute
-position accuracy. Filter tuning uses validation participants only; the principal
-held-out result uses the test person's intervals.
+% \workitem{R3 | Validate the system and the replay fallback}
+% {E (name to be assigned); everyone performs the fixed task, and B checks timing definitions.}
+% {Use the same initial sphere, view, and brush radius. Give each person two minutes of practice and one fixed-task attempt. Also run a continuous 600-second rule-based test with brief hand loss, stream interruption, and recovery; save a reproducible human demonstration. Check Fig.~\ref{fig:pipeline} against the final implementation.}
+% {Log with \code{airclay track --backend rules --seconds 600 --output runs/midterm/stability.json}; also save Blender logs and any needed video. \code{airclay replay data/p01_s01 --backend rules} replays landmarks, not arbitrary RGB video. For end-to-end latency, use one external high-frame-rate video showing both hand and screen, annotate at least 20 visible action/response pairs, and report frame rate, event definitions, median, and p95. Leave latency unmeasured if it cannot be independently measured; do not sum stage medians to fabricate end-to-end latency.}
+% {Per-person task time, success, unintended undo count excluding the one required undo, wrong modes, and failure reasons. Save logs, video/screenshots, hardware, source version, effective update rate, and loss/interruption recovery records.}
+% {Complete Table~\ref{tab:system} and discuss system bottlenecks and failures. If live capture is unavailable or unreliable, demonstrate recorded-landmark replay and identify its input source.}
+% {Thursday, Oct. 22: the demonstration is reproducible, tracking/model/send-to-apply/end-to-end times are distinguished, and unavailable measurements remain explicitly unmeasured.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/b4_none_ema_kalman.pdf}
+\caption{Right index-fingertip $x$ of participant p04 without filtering, with EMA, and with
+the Kalman filter, on the same frames. (a) Last 3 s of a stationary clip
+(\texttt{p04\_still2}), as deviation from the mean. (b) A fast sweep (\texttt{p04\_fast1}):
+EMA lags, while Kalman lags less but overshoots after the stop. (c) A 266 ms gap between
+right-hand detections in \texttt{p04\_s01} (gray): no samples are invented, and both
+filters restart from the first new measurement.}
+\label{fig:filters}
+\end{figure}
+
+\section{Ablation Study}\label{sec:ablation}
+% Content revision: Disclose the default 0.30 threshold and explain why the two rule baselines differ.
+% The primary ablation holds the rule backend and the full controller fixed and changes only
+% the landmark filter (Table~\ref{tab:ablation}). Event metrics come from the test participant
+% (two sessions, 120 actions, 19.5 min).
+The primary ablation holds the rule backend and the full controller fixed and changes only
+the landmark filter (Table~\ref{tab:ablation}). All filter and arbitration ablations in
+this section use the repository-default pinch-close/pinch-open thresholds of 0.30/0.45,
+without the validation-selected 0.35/0.45 override used in the main model comparison.
+Consequently, the EMA row here and the Rules row in Table~\ref{tab:events} represent
+different threshold configurations and are not interchangeable baselines. Comparisons
+within this section hold the pinch thresholds fixed. Event metrics come from the test
+participant (two sessions, 120 actions, 19.5 min). Jitter comes from the final 10 s of two 12 s
+stationary clips of another participant, the only stationary recordings available; both
+hands were detected in every frame. For a stationary interval,
+$J=\sqrt{N^{-1}\sum_t\|u_t-\bar u\|_2^2}$ for the index fingertip in normalized image
+coordinates, computed on the same frames for every filter. It measures repeatability, not
+position accuracy.
 
 \begin{table}[htbp]
-\caption{Planned filter ablation on identical raw observations with the rule backend.
-EMA is implemented; the Kalman comparison and all human values remain pending.}
+% Content revision: Make the ablation configuration visible in the table caption.
+% \caption{Filter ablation with the rule backend on identical raw observations. Jitter: mean
+% $J$ over the final 10 s of two stationary clips and both hands of another participant.
+% Event metrics: test participant (120 actions); onset medians are quantized to the 33 ms
+% resampler step. Kalman $q$ was chosen on the validation participant.}
+\caption{Filter ablation with the rule backend on identical raw observations,
+pinch-close/pinch-open 0.30/0.45, and 200 ms onset arbitration. Jitter: mean $J$ over
+the final 10 s of two stationary clips and both hands of another participant.
+Event metrics: test participant (120 actions); onset medians are quantized to the 33 ms
+resampler step. Kalman $q$ was chosen on the validation participant.}
 \label{tab:ablation}
 \centering
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Filter & Jitter (norm.\ image) & False ops/min & Misses & Onset (ms) \\
+Filter & Jitter ($10^{-3}$, norm.\ image) & False ops/min & Misses & Onset (ms) \\
 \midrule
-None & \missing & \missing & \missing & \missing \\
-EMA ($\alpha=0.45$) & \missing & \missing & \missing & \missing \\
-Kalman (planned) & \missing & \missing & \missing & \missing \\
+None & 0.98 & 3.28 & 5 & 367 \\
+EMA ($\alpha=0.45$) & 0.96 & 3.39 & 4 & 433 \\
+Kalman ($q=3\times10^{-3}$) & 0.99 & 3.39 & 4 & 400 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-An additional offline-only ablation will remove the 200 ms onset arbitration while
-retaining the same EMA input, rule backend, mode locking, and loss handling. It will
-measure whether reduced onset delay increases mode errors or false operations.
-No mesh safety mechanism will be disabled in a live session for this experiment.
-Neither ablation has been measured; improved stability cannot yet be attributed
-to filtering or to the controller.
+Neither filter reduces $J$ appreciably (EMA $-2\%$, Kalman $+1\%$). Over 10 s, $J$ is
+dominated by slow variation, either hand drift or slowly varying landmark error;
+frame-to-frame steps account for at most 6\% of its variance. The filters do reduce that
+fast part: the RMS displacement between consecutive frames falls by 49\% with EMA and
+40\% with Kalman. The cost is delay. On a fast-motion clip recorded at 27 frames/s, EMA
+trails the raw fingertip by 44 ms and Kalman by 18 ms; on the test sessions (15 frames/s),
+the lags are 72 ms and 18--20 ms, because EMA's lag is about one frame interval. Kalman
+overshoots after abrupt stops (Figure~\ref{fig:filters}). In the event metrics, filtering
+raises the median onset delay by 67 ms (EMA) and 33 ms (Kalman), two and one resampler
+% Content revision: Report the observed miss/false-operation tradeoff and avoid an unsupported causal conclusion.
+% steps, and changes false operations and misses by at most two events. Filtering never
+% traded misses for false operations: misses fell on both participants (test: 5 to 4;
+% an additional participant not used for tuning: 4 to 3 and 2), and false operations fell
+% only on the additional participant (74 to 70 and 67). These differences are a few events
+% out of 120 actions, so the remaining 3--4 false operations per minute are not driven by the
+% frame-to-frame jitter these filters remove; slower landmark variation, which neither filter
+% reduces, was not tested.
+steps, and changes false-operation counts by at most two and miss counts by one on
+the test participant. Misses fell from 5 to 4 with either filter, while false operations
+rose from 64 to 66. On an additional participant not used for tuning, misses fell from
+4 to 3 with EMA and 2 with Kalman, and false operations fell from 74 to 70 and 67,
+respectively. Thus, reducing fast frame-to-frame variation did not produce a consistent
+reduction in false operations under these tested settings. These comparisons do not
+isolate the causes of the remaining errors; the effect of removing slower landmark
+variation was not tested.
 
-\workitem{A1 | Change one factor at a time in ablations}
-{D (name to be assigned); A helps with statistics and E checks interaction consequences.}
-{Primary experiment: fix rules and the full controller, then compare None/EMA/Kalman. Additional offline experiment: fix rules and EMA, compare \code{combo_ms=200} with \code{combo_ms=0}, and retain all other mechanisms.}
-{Each person additionally records at least two 10-second stationary intervals and ten fast-motion/release actions, using the existing subject split. Use normalized 2D index-fingertip coordinates; compute RMS per stationary interval, then report aggregates and valid-frame rates. Tune Q/R on validation data, never on the test person. Do not interpolate missing detections into valid hands; keep inputs and labels fixed. Evaluate arbitration changes offline only and retain hand-loss rollback in human sessions.}
-{Raw values, parameters, and scripts for Table~\ref{tab:ablation}; one time-aligned None/EMA/Kalman trajectory plot. Save wrong modes, false operations, misses, and delays for the arbitration comparison separately.}
-{Quantify jitter reduction and response delay. Check whether fewer false operations merely reflect more misses. Present arbitration findings in a separate small table or paragraph, not in the filter table. Retain planned status if no results are available.}
-{Thursday, Oct. 22: every claim traces to a same-input comparison. Do not report millimeters without calibration or treat a smoothed trajectory as ground truth.}
+Removing the 200 ms onset arbitration (offline only, same EMA input and rule backend)
+lowers the median onset delay by 167 ms on the test participant (433 to 267 ms) and by
+200 ms on the additional participant (300 to 100 ms), far more than either filter adds;
+each median is over the actions that setting detects. In exchange, false operations rise
+from 3.39 to 6.21 per minute and misses from 4 to 37 on the test participant (additional
+participant: 3.72 to 5.69 per minute, misses 3 to 31). In both arbitration settings,
+wrong-mode segments equal misses (test: 4 and 37; additional: 3 and 31), consistent with
+% Content revision: Replace an ambiguous error ratio with the underlying event-count differences.
+% another mode capturing the action at its onset. On the test participant, the effect of the arbitration
+% on errors is more than 25 times that of either filter, which supports keeping it. No live
+% session was run without it.
+another mode capturing the action at its onset. On the test participant, removing
+arbitration added 55 false operations and 33 misses, a much larger change than the
+filter comparison. This supports retaining arbitration for the tested rule configuration.
+No live session was run without it.
 
 \section{Discussion and Conclusion}\label{sec:discussion}
-The current evidence supports engineering feasibility: the feature, model, replay,
-communication, and mesh-editing components can be exercised together, with explicit
-operation boundaries and rollback. It does not establish robust human recognition.
-The principal remaining risks are landmark noise and identity errors, a small target
-dataset, latency accumulated across perception and arbitration, and uncalibrated depth.
+% Content revision: Replace outdated experiment plans with completed findings, limitations, and remaining work.
+% The current evidence supports engineering feasibility: the feature, model, replay,
+% communication, and mesh-editing components can be exercised together, with explicit
+% operation boundaries and rollback. It does not establish robust human recognition.
+% The principal remaining risks are landmark noise and identity errors, a small target
+% dataset, latency accumulated across perception and arbitration, and uncalibrated depth.
+%
+% Our intermediate goals respond directly to these risks: (1) replay verified recordings
+% through the existing baselines; (2) compare a causal TCN and filtering under fixed
+% conditions; and (3) validate real-camera interaction and stability. Recorded-landmark
+% replay remains the fallback when live capture is unreliable. The proposed TCN is a
+% controlled architectural comparison, not evidence that pretraining is available or
+% that a more complex model will necessarily outperform a GRU.
+The completed offline comparison supports temporal modeling on the held-out p01
+recordings: GRU had the highest mean raw Macro-F1 (0.925) and reduced false operations
+by 75.5\% relative to Rules, with the same mean miss count. This benefit came with
+more early releases and greater offset delay. TCN improved mean raw Macro-F1 over
+Rules and MLP and used 59.0\% fewer parameters than GRU, but did not surpass GRU's
+mean classification or event results (Section~\ref{sec:recognition}). Controller
+mode locking can preserve a wrong operation even after classifier predictions recover.
+The evaluation includes only one held-out participant; seed variation does not measure
+cross-participant uncertainty or establish generalization to new users.
 
-Our intermediate goals respond directly to these risks: (1) replay verified recordings
-through the existing baselines; (2) compare a causal TCN and filtering under fixed
-conditions; and (3) validate real-camera interaction and stability. Recorded-landmark
-replay remains the fallback when live capture is unreliable. The proposed TCN is a
-controlled architectural comparison, not evidence that pretraining is available or
-that a more complex model will necessarily outperform a GRU.
+The feature, model, replay, communication, and mesh-editing components can be exercised
+together, with operation boundaries and rollback. Recorded-landmark replay demonstrated
+connectivity to Blender and remains the fallback when live capture is unreliable.
+The measured live processing rate of 15.2 frames/s is below the 20 Hz target; human
+task completion and camera-to-display latency remain unmeasured
+(Section~\ref{sec:system}). The next priorities are broader participant evaluation,
+independent end-to-end timing, and the planned live user-task pilot. The completed
+TCN comparison does not establish public-data pretraining or few-shot transfer.
+
+% Content revision: Qualify the noise interpretation and retain the distinct ablation protocol in the conclusion.
+% Filtering and arbitration. Landmark noise was measured: on stationary hands, application-level
+% filtering cuts frame-to-frame fingertip motion by 40--49\% but leaves the 10 s jitter $J$ nearly
+% unchanged, because slow variation dominates it. With the rule backend, neither EMA nor the
+% Kalman filter changes false operations or misses by more than two events on the test
+% participant, so the remaining 3--4 false operations per minute are not driven by the
+% frame-to-frame jitter these filters remove. The filters add 18--72 ms of trajectory lag,
+% depending on the filter and the frame rate, and 33--67 ms of median onset delay. Removing the
+% 200 ms arbitration period lowers the median onset by 167 ms on the test participant but nearly
+% doubles false operations and raises misses from 4 to 37. Limitations: jitter comes from one
+% participant, event metrics from one test participant plus one additional participant, and the
+% webcam delivered 15--27 frames/s rather than the configured 30.
+Filtering and arbitration. On nominally stationary hands, application-level filtering
+cuts frame-to-frame fingertip motion by 40--49\% but leaves the 10 s jitter $J$ nearly
+unchanged; slow variation may include both actual hand drift and landmark error.
+Under the default 0.30/0.45 rule thresholds, neither filter materially improves event
+errors on the test participant: false operations increase by two and misses decrease
+by one. This does not identify the causes of the remaining errors. The filters add
+18--72 ms of trajectory lag and 33--67 ms of median onset delay. Removing 200 ms
+arbitration lowers median onset delay by 167 ms but nearly doubles false operations
+and raises misses from 4 to 37. These ablations use a different pinch-close threshold
+from the main model comparison. Jitter measurements come from one participant,
+operational ablations from one test participant plus one additional participant,
+and the webcam delivered 15--27 frames/s rather than the configured 30.
 
 Public-data pretraining, prototype adaptation at 1/5/10 shots, and calibrated depth
 remain future work. Public gesture labels must be reconciled with editor semantics,
 and few-shot support sequences must be separated from query sequences before windowing.
 Depth experiments will require calibration and independent camera-space ground truth;
 planar control remains the fallback. A later Transformer comparison will require
-a justified data source, causal inference, and a measured compute budget. Until the
-human tables are populated, no recognition, stability, or depth improvement over
-the baselines can be concluded.
+% Content revision: Remove the obsolete claim that the human result tables are unfilled.
+% a justified data source, causal inference, and a measured compute budget. Until the
+% human tables are populated, no recognition, stability, or depth improvement over
+% the baselines can be concluded.
+a justified data source, causal inference, and a measured compute budget. The completed
+offline results support the reported model comparisons under the tested conditions;
+they do not yet establish few-shot adaptation, calibrated depth, or improved live
+sculpting performance.
 
-\workitem{D1 | Write the discussion and final conclusions}
-{E integrates; A/B/C/D each supply one paragraph of experimental conclusions.}
-{Replace the opening paragraph and final sentence with actual findings, retaining unfinished work and limitations.}
-{Address the TA feedback explicitly: was noise measured, which latency stages were measured, does replay work, was TCN completed, and are pretraining and Transformers still planned? One test participant among five cannot establish broad generalization; seed standard deviation is not a cross-user confidence interval.}
-{A discussion of supporting evidence, counterexamples/failures, limitations, and next-stage priorities, with references to specific tables.}
-{Keep this section consistent with the Introduction. If a new method is unfinished, explain the completed baselines and next steps rather than concealing the gap.}
-{Friday, Oct. 23: all authors have read the report, and conclusions do not exceed the evidence.}
+% \workitem{D1 | Write the discussion and final conclusions}
+% {E integrates; A/B/C/D each supply one paragraph of experimental conclusions.}
+% {Replace the opening paragraph and final sentence with actual findings, retaining unfinished work and limitations.}
+% {Address the TA feedback explicitly: was noise measured, which latency stages were measured, does replay work, was TCN completed, and are pretraining and Transformers still planned? One test participant among five cannot establish broad generalization; seed standard deviation is not a cross-user confidence interval.}
+% {A discussion of supporting evidence, counterexamples/failures, limitations, and next-stage priorities, with references to specific tables.}
+% {Keep this section consistent with the Introduction. If a new method is unfinished, explain the completed baselines and next steps rather than concealing the gap.}
+% {Friday, Oct. 23: all authors have read the report, and conclusions do not exceed the evidence.}
 
-\ifdraftnotes
-\begin{tcolorbox}[title={Submission checklist | Visible in the working draft only}]
-\textbf{Ownership and evidence}\par
-$\square$ Assign names to A--E. These are planned roles; write any required contribution statement separately from actual completed work.\par
-$\square$ Everyone has recorded two sessions and cross-checked labels. A has saved the anonymized subject split and checked for leakage.\par
-$\square$ Tables contain measured values; unfinished entries explicitly say unmeasured, and \missing{} is never treated as zero.\par
-$\square$ Models, filters, recordings, hardware, and source versions are traceable. Synthetic weights and historical logs are not presented as current human results.\par
-$\square$ Raw classification, controller outputs, event metrics, and latency definitions are distinguished. Figures identify samples, units, and seeds.\par
-\medskip
-\textbf{Writing and layout}\par
-$\square$ Search the source for \code{FILL:}, \code{planned}, \code{not yet evaluated}, and \code{\missing}; update each occurrence or retain an accurate limitation.\par
-$\square$ Verify all five names and emails, cited references, figure/table numbers, and cross-references; no unresolved question marks remain.\par
-$\square$ Each owner has supplied their analysis. E integrates rather than writes every experiment; hand rendering and plasticity do not displace research content.\par
-$\square$ Change \code{\draftnotestrue} to \code{\draftnotesfalse} and recompile. Keep the main text within 4--5 pages, excluding references.\par
-$\square$ Hiding task boxes hides guidance, not unfinished experiments. Inspect every PDF page, remove empty figure placeholders, and retain honest unmeasured-status statements.\par
-$\square$ All authors review the final report before submission on Friday evening, Oct. 23. Do not add new models at the last minute.\par
-\medskip
-\textbf{Team decisions still needed:} Names for A--E, a common recording time and device,
-and the final-stage priority between few-shot recognition and depth. These choices
-do not block use of this draft, and planned work must not be presented as completed results.
-\end{tcolorbox}
-\fi
+% \ifdraftnotes
+% \begin{tcolorbox}[title={Submission checklist | Visible in the working draft only}]
+% \textbf{Ownership and evidence}\par
+% $\square$ Assign names to A--E. These are planned roles; write any required contribution statement separately from actual completed work.\par
+% $\square$ Everyone has recorded two sessions and cross-checked labels. A has saved the anonymized subject split and checked for leakage.\par
+% $\square$ Tables contain measured values; unfinished entries explicitly say unmeasured, and \missing{} is never treated as zero.\par
+% $\square$ Models, filters, recordings, hardware, and source versions are traceable. Synthetic weights and historical logs are not presented as current human results.\par
+% $\square$ Raw classification, controller outputs, event metrics, and latency definitions are distinguished. Figures identify samples, units, and seeds.\par
+% \medskip
+% \textbf{Writing and layout}\par
+% $\square$ Search the source for \code{FILL:}, \code{planned}, \code{not yet evaluated}, and \code{\missing}; update each occurrence or retain an accurate limitation.\par
+% $\square$ Verify all five names and emails, cited references, figure/table numbers, and cross-references; no unresolved question marks remain.\par
+% $\square$ Each owner has supplied their analysis. E integrates rather than writes every experiment; hand rendering and plasticity do not displace research content.\par
+% $\square$ Change \code{\draftnotestrue} to \code{\draftnotesfalse} and recompile. Keep the main text within 4--5 pages, excluding references.\par
+% $\square$ Hiding task boxes hides guidance, not unfinished experiments. Inspect every PDF page, remove empty figure placeholders, and retain honest unmeasured-status statements.\par
+% $\square$ All authors review the final report before submission on Friday evening, Oct. 23. Do not add new models at the last minute.\par
+% \medskip
+% \textbf{Team decisions still needed:} Names for A--E, a common recording time and device,
+% and the final-stage priority between few-shot recognition and depth. These choices
+% do not block use of this draft, and planned work must not be presented as completed results.
+% \end{tcolorbox}
+% \fi
 
 \clearpage
 \begin{thebibliography}{99}
@@ -618,4 +905,6 @@ C. Zimmermann and T. Brox.
 Learning to estimate 3D hand pose from single RGB images.
 In \emph{ICCV}, pp.\ 4903--4911, 2017. \url{https://arxiv.org/abs/1705.01389}.
 \end{thebibliography}
+% Original full lines retained where a revision split a source line:
+% (two sessions, 120 actions, 19.5 min). Jitter comes from the final 10 s of two 12 s
 \end{document}
