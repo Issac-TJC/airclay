@@ -20,6 +20,7 @@ from torch import nn
 RGBSEG_METHODS = ("vanilla", "weak_fixed_boost", "learned_boost", "ranked_boost")
 RGBSEG_CLASSIFIER = "ipnClfRs_jes32rb32_resnet-50.pth"
 RGBSEG_CLASSIFIER_ID = "1A9aklIUUCOJKbbBNqdVKzQQACNjsTU_e"
+RGBSEG_OFFICIAL_25_SHA = "7cc419c36458ee3e5c856e150bf061ede3f704cb5376cc9131c3d6ae21c98cc9"
 RGBSEG_DETECTOR = "ipnDetRs_sc8b64_resnetl-10.pth"
 RGBSEG_DETECTOR_SHA = "f9516b49e3bcc388f276c7c051706ed7a3b1a5b6df10d348d220b56609f8c99b"
 RGBSEG_MASK_ID = "1qi5Hm56eUrXCzQVveb1yqFJq6uGQPMDj"
@@ -137,7 +138,7 @@ def rgbseg_cache_video(video, rgb_root, mask_root, path, signature, models, devi
     frames = np.arange(32, video.frames)
     count = len(frames)
     det = np.empty((count, 2), dtype=np.float32)
-    clf = np.zeros((count, 13), dtype=np.float32)
+    clf = np.zeros((count, classifier.fc.out_features), dtype=np.float32)
     available = np.zeros(count, dtype=np.bool_)
     gate = ipn_rgb.MovingAverage(4, 2)
     start = time.perf_counter()
@@ -164,12 +165,12 @@ def rgbseg_cache_video(video, rgb_root, mask_root, path, signature, models, devi
     temporary.replace(path)
 
 
-def rgbseg_load_scores(path, video, signature, prepare_scores):
+def rgbseg_load_scores(path, video, signature, prepare_scores, classifier_outputs=13):
     with np.load(path, allow_pickle=False) as raw:
         frame, det, clf, available = (raw[key] for key in ("frame", "det", "clf", "available"))
         n = len(frame)
         if (str(raw["signature"]) != signature or not np.array_equal(frame, np.arange(32, video.frames))
-                or det.shape != (n, 2) or clf.shape != (n, 13) or available.shape != (n,)
+                or det.shape != (n, 2) or clf.shape != (n, classifier_outputs) or available.shape != (n,)
                 or available.dtype != np.bool_ or not np.isfinite(det).all() or not np.isfinite(clf).all()
                 or not np.allclose(det.sum(axis=1), 1, atol=1e-5)
                 or not np.allclose(clf[available].sum(axis=1), 1, atol=1e-5)
@@ -178,7 +179,8 @@ def rgbseg_load_scores(path, video, signature, prepare_scores):
     return prepare_scores(frame, det, clf, available)
 
 
-def rgbseg_align_scores(ns, videos, score_dir, signature, checkpoint, repo, mask_archive, mask_root, batch_size):
+def rgbseg_align_scores(ns, videos, score_dir, signature, checkpoint, repo, mask_archive, mask_root, batch_size,
+                       classifier_outputs=13):
     pending = [v for v in videos if not (score_dir / f"{v.name}.npz").is_file()]
     print(f"[RGB-Seg scores] {len(videos)-len(pending)}/{len(videos)} cached", flush=True)
     if not pending:
@@ -189,7 +191,7 @@ def rgbseg_align_scores(ns, videos, score_dir, signature, checkpoint, repo, mask
     ipn_data, ipn_rgb = ns["ipn_data"], ns["ipn_rgb"]
     device = torch.device("cuda")
     specs = ((repo / "report_ipn" / RGBSEG_DETECTOR, "resnetl-10", 8, "A", 2),
-             (checkpoint, "resnet-50", 32, "B", 13))
+             (checkpoint, "resnet-50", 32, "B", classifier_outputs))
     models = [rgbseg_model(repo, *spec, device, ipn_rgb.shortcut_a) for spec in specs]
     if mask_archive is None:
         mask_archive = ipn_data.download(work / "archives" / "segment.tgz", RGBSEG_MASK_ID, b"\x1f\x8b")
@@ -237,6 +239,11 @@ def run_rgbseg_ablation(ns, *, checkpoint=None, mask_archive=None, epochs=12, ba
     work = Path(ns["WORK"])
     ipn_data = ns["ipn_data"]
     repo = ipn_data.get_upstream(work)
+    annotations = repo / "annotation_ipnGesture"
+    labels = json.loads((annotations / "ipnall_but_None_seg.json").read_text(encoding="utf-8"))["labels"]
+    detector_labels = json.loads((annotations / "ipnbinary_seg.json").read_text(encoding="utf-8"))["labels"]
+    if tuple(labels) != ipn_data.LABELS or detector_labels != ["D0X", "Gesture"]:
+        raise ValueError("RGB+Seg class order differs from the IPN decoder.")
     detector_sha = rgbseg_hash(repo / "report_ipn" / RGBSEG_DETECTOR)
     if detector_sha != RGBSEG_DETECTOR_SHA:
         raise ValueError("The detector differs from the pinned official RGB-Seg detector.")
@@ -244,9 +251,12 @@ def run_rgbseg_ablation(ns, *, checkpoint=None, mask_archive=None, epochs=12, ba
         checkpoint = ipn_data.download(work / "weights" / RGBSEG_CLASSIFIER, RGBSEG_CLASSIFIER_ID)
     checkpoint = Path(checkpoint)
     classifier_sha = rgbseg_hash(checkpoint)
+    classifier_outputs = 25 if classifier_sha == RGBSEG_OFFICIAL_25_SHA else len(labels)
     mask_source = (f"official-drive:{RGBSEG_MASK_ID}" if mask_archive is None
                    else f"local-sha256:{rgbseg_hash(Path(mask_archive))}")
     signature = ":".join((RGBSEG_SCORE_VERSION, ipn_data.COMMIT, detector_sha, classifier_sha, mask_source))
+    if classifier_outputs == 25:
+        signature += ":all25"
     cache_key = sha256(signature.encode()).hexdigest()[:20]
     score_dir = work / "rgbseg_resnet50" / "scores" / cache_key
     score_dir.mkdir(parents=True, exist_ok=True)
@@ -263,10 +273,11 @@ def run_rgbseg_ablation(ns, *, checkpoint=None, mask_archive=None, epochs=12, ba
     # Score generation uses pixels only. Test scores are opened for evaluation after the lock.
     print(f"[RGB-Seg] {len(train)} fit, {len(val)} validation, {len(test)} official test", flush=True)
     rgbseg_align_scores(ns, train + val + test, score_dir, signature, checkpoint, repo,
-                        mask_archive, mask_root, batch_size)
+                        mask_archive, mask_root, batch_size, classifier_outputs)
 
     def load_item(video):
-        return rgbseg_load_scores(score_dir / f"{video.name}.npz", video, signature, ns["prepare_scores"])
+        return rgbseg_load_scores(score_dir / f"{video.name}.npz", video, signature,
+                                  ns["prepare_scores"], classifier_outputs)
 
     dev = {v.name: load_item(v) for v in train + val}
     decoders = {v.name: ns["make_decoder"](dev[v.name]) for v in val}
@@ -293,6 +304,8 @@ def run_rgbseg_ablation(ns, *, checkpoint=None, mask_archive=None, epochs=12, ba
     lock_path = output / "lock.json"
     ns["write_json"](lock_path, {
         "classifier": RGBSEG_CLASSIFIER, "classifier_sha256": classifier_sha, "detector_sha256": detector_sha,
+        "classifier_outputs": classifier_outputs, "reference_labels": labels,
+        "classifier_labels": labels + [None] * (classifier_outputs - len(labels)), "detector_labels": detector_labels,
         "score_signature": signature, "score_dir": str(score_dir), "heads_sha256": rgbseg_hash(head_path),
         "split": split, "subjects": {role: sorted(ids) for role, ids in people.items()},
         "seed": seed, "epochs": epochs, "window": window, "weak_fixed_coefficient": alpha,

@@ -47,66 +47,92 @@ TCN & 0.915 & 1.385 & 8.67 & 311.1 & 0.349 \\
 \end{tabular}
 \end{center}
 
-\subsection*{IPN Hand ablation on RGB ResNeXt-101}
+\subsection*{Experiment 1 on IPN Hand}
 
-Google Colab ran the frozen RGB checkpoint on an NVIDIA L4 with PyTorch \texttt{2.14.1+cu130}. The learned heads trained on CPU for 12 epochs. The fitting, calibration, and test splits used 12, six, and 52 videos from four, two, and 13 people, respectively. Calibration selected a five-update window and a 0.30 weak-boost coefficient. The table shows test results for 1,097 gestures at a validation budget of one false trigger per minute. LA is Levenshtein accuracy. Delay uses matched triggers.
+Both runs used 12 fitting videos from four participants, six validation videos from two participants, and the same 52 test videos from 13 participants (1,097 gestures). Each backbone was frozen. Its learned and ranked boost heads were fitted for 12 epochs, and trigger thresholds were selected on the validation split.
+
+RGB ResNeXt-101 ran on an NVIDIA L4 in Colab (PyTorch \texttt{2.14.1+cu130}). ResNet-50 RGB+Seg ran on an RTX 4080 (PyTorch \texttt{2.11.0+cu128}) with the \href{https://github.com/GibranBenitez/IPN-hand#pretrained-models}{official checkpoint}. The validation-selected consistency windows were five and seven updates, respectively, and the weak-boost coefficients were 0.30 and 0.00.
+
+\clearpage
+
+\subsubsection*{Experiment 1 at the primary validation budget of one false trigger per minute}
+
+Hits are correctly triggered test gestures out of 1,097. FP/min is the observed test false-trigger rate. Early hits occur within 500\,ms of gesture onset. P50/P90 gives the median and 90th-percentile onset delay in milliseconds among matched triggers. LA is Levenshtein accuracy. A dash marks an untested configuration.
 
 \begin{center}
 \small
-\begin{tabular}{@{}lrrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{\hspace{1em}}rrrrr@{}}
 \toprule
-Method & Correct & False/min & Within 500 ms & Median/P90 (ms) & LA \\
+& \multicolumn{5}{c}{ResNeXt-101 (RGB)} & \multicolumn{5}{c}{ResNet-50 (RGB+Seg)} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Method & Hits & FP/min & Early & P50/P90 & LA & Hits & FP/min & Early & P50/P90 & LA \\
 \midrule
-Margin only & 472 & 0.41 & 5 & 1,467 / 5,497 & 44.5\% \\
-Full fixed boost & 407 & 0.31 & 4 & 1,533 / 5,593 & 39.3\% \\
-Weak boost & \textbf{513} & 0.43 & 5 & 1,500 / 5,500 & \textbf{47.9\%} \\
-Learned boost & 482 & 0.41 & 5 & 1,500 / 5,530 & 45.3\% \\
-Ranked boost & 502 & 0.42 & 5 & 1,533 / 5,497 & 46.9\% \\
+Margin only & 472 & 0.41 & 5 & 1,467/5,497 & 44.5\% & 384 & 0.50 & 10 & 1,300/5,133 & 35.8\% \\
+Weak boost & 513 & 0.43 & 5 & 1,500/5,500 & 47.9\% & 384 & 0.50 & 10 & 1,300/5,133 & 35.8\% \\
+Learned boost & 482 & 0.41 & 5 & 1,500/5,530 & 45.3\% & 379 & 0.46 & 9 & 1,300/5,133 & 35.5\% \\
+Ranked boost & 502 & 0.42 & 5 & 1,533/5,497 & 46.9\% & 383 & 0.46 & 9 & 1,300/5,133 & 35.8\% \\
+Full fixed boost & 407 & 0.31 & 4 & 1,533/5,593 & 39.3\% & \multicolumn{5}{c}{---} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Weak boost added 41 correct triggers over margin only. Ranked boost added 20 over learned boost across eight participants, with one additional false trigger in total. All three variants triggered five gestures within 500\,ms.
+\subsubsection*{Other validation budgets}
+
+The budget column gives the validation limit in false triggers per minute. All other columns report measurements on the same 52 test videos.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rlrrrr@{\hspace{1em}}rrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{ResNeXt-101 (RGB)} & \multicolumn{4}{c}{ResNet-50 (RGB+Seg)} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+Budget & Method & Hits & FP/min & Early & LA & Hits & FP/min & Early & LA \\
+\midrule
+0 & Margin only & 3 & 0.00 & 0 & 0.3\% & 18 & 0.00 & 0 & 1.6\% \\
+ & Weak boost & 5 & 0.00 & 0 & 0.5\% & 18 & 0.00 & 0 & 1.6\% \\
+ & Learned boost & 4 & 0.00 & 0 & 0.4\% & 18 & 0.00 & 0 & 1.6\% \\
+ & Ranked boost & 5 & 0.00 & 0 & 0.5\% & 18 & 0.00 & 0 & 1.6\% \\
+ & Full fixed boost & 0 & 0.00 & 0 & 0.0\% & \multicolumn{4}{c}{---} \\
+\addlinespace
+0.5 & Margin only & 179 & 0.12 & 3 & 17.4\% & 340 & 0.36 & 6 & 32.0\% \\
+ & Weak boost & 204 & 0.17 & 3 & 20.1\% & 340 & 0.36 & 6 & 32.0\% \\
+ & Learned boost & 183 & 0.13 & 3 & 17.9\% & 351 & 0.36 & 6 & 33.0\% \\
+ & Ranked boost & 200 & 0.14 & 3 & 19.4\% & 353 & 0.36 & 7 & 33.2\% \\
+ & Full fixed boost & 155 & 0.08 & 2 & 15.0\% & \multicolumn{4}{c}{---} \\
+\addlinespace
+2 & Margin only & 561 & 0.65 & 6 & 52.2\% & 537 & 1.04 & 23 & 48.2\% \\
+ & Weak boost & 589 & 0.70 & 6 & 54.4\% & 537 & 1.04 & 23 & 48.2\% \\
+ & Learned boost & 567 & 0.64 & 6 & 52.3\% & 557 & 1.12 & 24 & 49.8\% \\
+ & Ranked boost & 580 & 0.70 & 6 & 53.6\% & 558 & 1.13 & 24 & 49.8\% \\
+ & Full fixed boost & 575 & 0.56 & 5 & 53.2\% & \multicolumn{4}{c}{---} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Bonus fractions on matched test candidates}
+
+The runs paired correct and incorrect candidates with similar margin histories. The table gives the mean fraction of the available bonus applied to each group. The gap is the correct-candidate mean minus the incorrect-candidate mean, in percentage points.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{\hspace{1em}}rrr@{}}
+\toprule
+& \multicolumn{3}{c}{ResNeXt-101 (22,086 pairs)} & \multicolumn{3}{c}{ResNet-50 (27,584 pairs)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Method & Correct & Incorrect & Gap (pp) & Correct & Incorrect & Gap (pp) \\
+\midrule
+Weak boost & 30.0\% & 30.0\% & 0.0 & 0.0\% & 0.0\% & 0.0 \\
+Learned boost & 22.6\% & 17.1\% & 5.5 & 69.5\% & 53.7\% & 15.8 \\
+Ranked boost & 23.1\% & 16.5\% & 6.7 & 66.9\% & 55.8\% & 11.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \clearpage
 
 \section*{Additional saved IPN results}
-
-\subsection*{Other validation budgets}
-
-Each cell gives correct triggers, test false triggers per minute, and LA on the same 52 videos. The column headers give the validation budgets in false triggers per minute.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Method & 0 & 0.5 & 2 \\
-\midrule
-Margin only & 3 / 0.00 / 0.3\% & 179 / 0.12 / 17.4\% & 561 / 0.65 / 52.2\% \\
-Full fixed boost & 0 / 0.00 / 0.0\% & 155 / 0.08 / 15.0\% & 575 / 0.56 / 53.2\% \\
-Weak boost & 5 / 0.00 / 0.5\% & 204 / 0.17 / 20.1\% & 589 / 0.70 / 54.4\% \\
-Learned boost & 4 / 0.00 / 0.4\% & 183 / 0.13 / 17.9\% & 567 / 0.64 / 52.3\% \\
-Ranked boost & 5 / 0.00 / 0.5\% & 200 / 0.14 / 19.4\% & 580 / 0.70 / 53.6\% \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection*{Matched candidate analysis}
-
-The test run matched 22,086 pairs of correct and incorrect candidates with similar margin histories. The table shows the average fraction of the available bonus applied to each candidate and the difference in percentage points.
-
-\begin{center}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Method & Correct & Incorrect & Gap (pp) \\
-\midrule
-Weak boost & 30.0\% & 30.0\% & 0.0 \\
-Learned boost & 22.6\% & 17.1\% & 5.5 \\
-Ranked boost & 23.1\% & 16.5\% & 6.7 \\
-\bottomrule
-\end{tabular}
-\end{center}
 
 \subsection*{Earlier RGB runs and subset checks}
 
@@ -141,13 +167,10 @@ Official 52, residual-head study & Weak boost & 459/1,097 & 0.37 & 43.6\% \\
 \end{tabular}
 \end{center}
 
-\clearpage
-
 \section*{Experiments still to run}
 
 \begin{enumerate}
-\item \textbf{Transfer boost to a second backbone on IPN Hand.} Use the official \href{https://github.com/GibranBenitez/IPN-hand#pretrained-models}{ResNet-50 RGB+Seg checkpoint} with \texttt{ipn\_resnet50\_rgbseg\_colab.py}. The repository has an experiment script and the notebook has no saved results for this run. Verify class order and frame alignment, then compare no boost, weak boost, learned boost, and ranked boost on the same official split. Fit the heads on the new backbone's scores and test whether they improve event recall at a comparable false-trigger rate.
-
+\setcounter{enumi}{1}
 \item \textbf{Compare two backbones on AirClay.} Run hand landmarks + GRU + boost and RGB ResNeXt-101 + boost on the same AirClay recordings. Adapt ResNeXt to the AirClay labels using the training split. Align both score streams to the same timestamps, use the same held-out people and decoder, and include a no-boost row for each backbone. Compare event recall, false triggers per minute, onset delay, and the 500\,ms hit rate. On the same hardware, compare parameter count, training time, and end-to-end inference time including landmark extraction or RGB preprocessing. Use those results to decide whether to optimize the GRU.
 
 \item \textbf{Check boost across datasets.} With ResNeXt-101 on both AirClay and IPN Hand, compare the gain from adding boost over the no-boost baseline within each dataset at comparable false-trigger rates. Fit and calibrate on each dataset's own development split. Improvement in both would support reuse of the head design across the two tested datasets.
@@ -173,7 +196,7 @@ Freeze the AirClay split and score interface first so the two backbone runs can 
 \section*{Sources}
 
 \small
-AirClay numbers come from the midterm report's data, recognition, and continuous-event tables. IPN numbers come from the saved full-comparison notebook in \texttt{notebooks/runed/}.
+AirClay numbers come from the midterm report's data, recognition, and continuous-event tables. ResNeXt-101 results come from \nolinkurl{notebooks/runed/AirClay_IPN_Full_Comparison_Colab.ipynb}. ResNet-50 RGB+Seg results come from \nolinkurl{notebooks/AirClay_IPN_Exp1_ResNet50_RGBSeg.ipynb} and its \nolinkurl{resnet50_rgbseg_official52.csv} test table.
 % Source file: notebooks/runed/AirClay_IPN_Full_Comparison_Colab.ipynb
 
 \end{document}
