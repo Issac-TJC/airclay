@@ -120,6 +120,24 @@ be smoothed twice.
 .venv/bin/python scripts/filter_eval.py --split data/split.json --partition test --filter ema --set combo_ms=0
 ```
 
+### Experiment 2: landmark GRU with boost
+
+`scripts/airclay_gru_boost.py` runs the GRU side of experiment 2. It scores every recording with a trained GRU checkpoint and converts the four class probabilities into the inputs of the boost heads in `notebooks/ipn_adaptive_boost_pilot.py`: the gesture probability is 1 − P(idle), the candidate is the top class among sculpt, orbit, and resize when idle is not the top class, and the margin is computed after renormalizing those three. It then follows `run_adaptive_boost_official52`: fit the heads on the training subjects, select the window, weak coefficient, and thresholds on the validation subject, write `lock.json`, and score the test subject once. The boost code is executed unchanged. `--fine-grid` adds 141 log-spaced thresholds between 0.9 and 1 − 1e-8, because GRU margins cluster just below 1.
+
+The commands below use the five-person v2 release with EMA 0.45 (train p03/p04/p05, validation p02, test p01) and assume it is extracted to `data/processed/airclay-v2`. `configs/t035.json` sets pinch-close to 0.35 for the controller evaluation, matching the midterm main comparison.
+
+```bash
+.venv/bin/python scripts/derive_filtered.py data/processed/airclay-v2 data/processed/airclay-v2-ema --filter ema
+.venv/bin/airclay split data/processed/airclay-v2-ema/data --seed 42 --output data/split_v2_ema.json
+for s in 42 43 44; do
+  .venv/bin/airclay train --model gru --split data/split_v2_ema.json --output runs/gru_seed$s --seed $s --device cpu
+  .venv/bin/airclay --config configs/t035.json evaluate --backend gru --checkpoint runs/gru_seed$s/best.pt --split data/split_v2_ema.json --partition test --output runs/eval_gru_s$s
+  .venv/bin/python scripts/airclay_gru_boost.py --checkpoint runs/gru_seed$s/best.pt --split data/split_v2_ema.json --fine-grid --output runs/gru_boost_s$s
+done
+```
+
+The `lock.json`, `training.json`, and `test_rows.json` from our runs are in `notebooks/runed/exp2_gru_boost/`. At the 1.0 FP/min validation budget, mean test hits over seeds 42–44 were 94.3 of 120 for margin only, 105.0 for weak boost, 94.3 for learned boost, and 95.3 for ranked boost.
+
 ## Implemented metrics
 
 Classification is computed at resampled timestamps for idle/sculpt/orbit/resize.
