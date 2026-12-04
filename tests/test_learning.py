@@ -9,9 +9,10 @@ from airclay.data_tools.synthetic import demo_frames
 
 def test_checkpoint_predictions_match_training_forward(tmp_path):
     torch.manual_seed(42)
-    cfg={"hidden":128,"layers":2,"dropout":.2,"window":24,"fps":30}
+    cfg={"hidden":128,"layers":2,"dropout":.2,"window":24,"fps":30,
+         "tcn_channels":64,"tcn_kernel_size":3,"tcn_dilations":[1,2,4]}
     frames,_=demo_frames()
-    for kind in ("mlp","gru"):
+    for kind in ("mlp","gru","tcn"):
         model=make_model(kind,cfg).eval()
         path=tmp_path/f"{kind}.pt"
         torch.save({"kind":kind,"config":cfg,"feature_version":FEATURE_VERSION,

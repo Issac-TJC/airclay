@@ -2,7 +2,7 @@ from collections import deque
 from pathlib import Path
 import numpy as np
 import torch
-from .features import Features, Resampler, FEATURE_VERSION, FEATURE_DIM, LABELS
+from .features import Features, FEATURE_VERSION, FEATURE_DIM, LABELS
 from .models import make_model
 
 
@@ -20,18 +20,31 @@ class Predictor:
         self.model.load_state_dict(ck["state_dict"])
         self.model.eval()
         torch.set_num_threads(1)
+        self.reset()
+
+    def reset(self):
         self.features = Features()
         self.buffer = deque(maxlen=self.cfg["window"])
         self.previous_take_id = None
 
-    def step(self, frame):
+    def _logits(self, frame):
         take_id = frame.get("take_id")
         if take_id != self.previous_take_id:
             self.buffer.clear()
             self.previous_take_id = take_id
         self.buffer.append(self.features.step(frame))
         if len(self.buffer) < self.buffer.maxlen:
-            return "idle"
+            return None
         with torch.inference_mode():
             x = torch.from_numpy(np.stack(self.buffer)).unsqueeze(0)
-            return LABELS[self.model(x).argmax(-1).item()]
+            return self.model(x)[0]
+
+    def step(self, frame):
+        logits = self._logits(frame)
+        return LABELS[logits.argmax().item()] if logits is not None else "idle"
+
+    def probabilities(self, frame):
+        logits = self._logits(frame)
+        if logits is None:
+            return np.array([1., 0., 0., 0.])
+        return torch.softmax(logits.double(), -1).numpy()

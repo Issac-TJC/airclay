@@ -23,6 +23,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 from airclay.data_tools.dataset import label_at, read_recording, validate_split  # noqa: E402
 from airclay.learning.features import LABELS, Resampler  # noqa: E402
+from airclay.learning.boost import file_digest
 from airclay.learning.inference import Predictor  # noqa: E402
 
 # Issac's boost code, run unchanged up to the IPN-specific runners.
@@ -240,9 +241,14 @@ def run(args):
     lock = {"checkpoint": args.checkpoint, "head_seed": args.head_seed, "epochs": args.epochs,
             "threshold_grid_size": len(boost["BOOST_GRID"]), "fine_grid": args.fine_grid,
             "fit": [v.name for v in train], "calibration": [v.name for v in val], "test": [v.name for v in test],
+            "checkpoint_sha256": file_digest(args.checkpoint),
             "window": steps, "weak_fixed_coefficient": coefficient, "weak_fixed_validation_grid": weak_grid,
             "validation_picks": picks, "fitted_frames": fitted}
     (out / "lock.json").write_text(json.dumps(lock, indent=2))
+    lock_digest = file_digest(out / "lock.json")
+    for name, head in (("learned", model), ("ranked", ranked)):
+        torch.save({"method": f"{name}_boost", "lock_sha256": lock_digest,
+                    "state_dict": head.state_dict()}, out / f"{name}_head.pt")
     (out / "training.json").write_text(json.dumps({"learned": history, "ranked": ranked_history}, indent=2))
     print(f"[lock] window={steps} weak coefficient={coefficient:g} fitted frames={fitted}", flush=True)
 

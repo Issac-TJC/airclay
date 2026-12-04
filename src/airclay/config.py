@@ -11,6 +11,8 @@ def config(path=None):
         result.update(json.loads(Path(path).read_text()))
     if result["dominant"] not in ("Left", "Right"):
         raise ValueError("dominant must be Left or Right")
+    if type(result["mirror"]) is not bool:
+        raise ValueError("mirror must be a boolean")
     if not 0 < result["pinch_close"] < result["pinch_open"]:
         raise ValueError("pinch thresholds must satisfy 0 < close < open")
     if result["host"] != "127.0.0.1":

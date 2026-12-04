@@ -1,4 +1,4 @@
-"""The model, saved image and preview must share the raw camera orientation."""
+"""Check raw capture, interactive display and Blender pointer orientation."""
 from types import SimpleNamespace
 
 import cv2
@@ -7,7 +7,33 @@ import pytest
 
 from airclay.config import config
 from airclay.data_tools.synthetic import hand
+from airclay.interaction.protocol import build_packet, image_to_region
+from airclay.interaction.runner import Pipeline
 from airclay.tracking.camera import Camera, HandMatcher, preview
+
+
+@pytest.mark.parametrize("orientation", [False, True, None])
+@pytest.mark.parametrize("mirror", [False, True])
+def test_rightward_sculpt_respects_display_orientation(orientation, mirror):
+    cfg = {**config(), "mirror": mirror}
+    pipeline = Pipeline(cfg)
+    # A rightward drag moves left in a front camera's raw image. Older
+    # recordings without the orientation flag already use selfie coordinates.
+    positions = (.46, .40) if orientation is False else (.54, .60)
+    pointers = []
+    for i in range(14):
+        x = positions[1] if i == 13 else positions[0]
+        frame = {"timestamp_ms": i * 1000 / 30, "hands": {
+            "Left": hand(.3, .5, side="Left"), "Right": hand(x, .4, closed=i > 0)}}
+        if orientation is not None:
+            frame["mirrored"] = orientation
+        sample, state = pipeline.step(frame)[0]
+        packet = build_packet(sample, state, cfg, "drag", i)
+        if state["mode"] == "sculpt":
+            pointers.append(image_to_region(packet["hands"]["Right"]["pointer"], 800, 600))
+    start, end = (.54, .60) if mirror else positions
+    assert pointers[0] == pytest.approx((start * 800, 360))
+    assert pointers[-1] == pytest.approx((end * 800, 360))
 
 
 @pytest.mark.parametrize("side", ["Left", "Right"])
@@ -59,3 +85,10 @@ def test_camera_keeps_raw_pixels_landmarks_and_handedness(side, monkeypatch):
     np.testing.assert_array_equal(shown[0][-1], raw[-1])
     wrist = observed["image"][0]
     assert (side, (int(wrist[0] * 320), int(wrist[1] * 240))) in texts
+
+    texts.clear()
+    preview(image, frame, "sculpt", mirror=True)
+    np.testing.assert_array_equal(shown[-1][-1], raw[-1, ::-1])
+    assert (side, (int((1 - wrist[0]) * 320), int(wrist[1] * 240))) in texts
+    np.testing.assert_array_equal(image, raw)
+    np.testing.assert_array_equal(frame["hands"][side]["image"], observed["image"])

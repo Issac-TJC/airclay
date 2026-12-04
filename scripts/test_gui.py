@@ -13,14 +13,15 @@ sys.path[:0]=[str(ROOT/"src"),str(ROOT/"blender_addon")]
 import bpy
 import numpy as np
 from bpy_extras import view3d_utils
+from mathutils import Quaternion, Vector
 import airclay_blender as addon
 from airclay.config import config
 from airclay.data_tools.synthetic import demo_frames, hand
 from airclay.interaction.state import Controller
-from airclay.interaction.protocol import Sender
+from airclay.interaction.protocol import Sender, build_packet
 
 addon.register()
-cfg=config(); cfg["port"]=8766
+cfg=config(); cfg.update(port=8766, mirror=True)
 frames,_=demo_frames()
 state={"index":0,"start":None,"phase":"init"}
 report={"synthetic":True,"passed":False}
@@ -47,6 +48,50 @@ def step():
     except Exception:
         finish(traceback.format_exc())
         return None
+
+
+def check_orbit_directions(runtime):
+    original = addon.view_snapshot(runtime.rv)
+    original_direction = runtime.settings.orbit_direction
+    measurements = {}
+    try:
+        for view, rotation in (("current", original[0]), ("top", Quaternion())):
+            for mirror in (False, True):
+                # Exercise both startup choices, then switch the Blender panel
+                # during the first pinch. Its change applies to the second pinch.
+                directions = ("camera", "surface") if mirror else ("surface", "camera")
+                options = {**cfg, "mirror": mirror, "orbit_direction": directions[0]}
+                for axis, end in (("right", (.45 if mirror else .55, .5)), ("up", (.5, .45))):
+                    session = f"{view}/{mirror}/{axis}"
+                    for gesture, direction in enumerate(directions):
+                        runtime.rv.view_rotation = rotation
+                        runtime.rv.update()
+                        hit = runtime.hit((.5, .5))
+                        assert hit is not None
+                        point = runtime.obj.matrix_world @ hit[0]
+                        start = view3d_utils.location_3d_to_region_2d(runtime.region, runtime.rv, point)
+                        steps = (("idle", (.5, .5)), ("orbit", (.5, .5)), ("orbit", end))
+                        for seq, (mode, xy) in enumerate(steps, start=3 * gesture):
+                            frame = {"timestamp_ms": seq, "mirrored": False,
+                                     "hands": {"Left": hand(*xy, side="Left")}}
+                            action = {"mode": mode, "operation_id": gesture + 1, "paused": False, "outcome": None}
+                            runtime.process(build_packet(frame, action, options, session, seq))
+                            if mode == "idle":
+                                assert runtime.settings.orbit_direction == direction
+                            if seq == 1:
+                                runtime.settings.orbit_direction = directions[1]
+                        runtime.rv.update()
+                        delta = view3d_utils.location_3d_to_region_2d(runtime.region, runtime.rv, point) - start
+                        pixels = delta.x if axis == "right" else delta.y
+                        measurements[f"{session}/{direction}"] = round(pixels, 2)
+                        assert (pixels if direction == "surface" else -pixels) > 1, (session, direction, pixels)
+                        runtime.finish(False)
+        report["orbit_surface_motion_px"] = measurements
+    finally:
+        runtime.finish(False)
+        runtime.settings.orbit_direction = original_direction
+        addon.restore_view(runtime.rv, original)
+        runtime.rv.update()
 
 
 def run():
@@ -108,8 +153,9 @@ def run():
         state["cancel_base"]=addon.mesh_array(obj)
         state["phase"]="loss_neutral"
         return .05
-    hands={"Left":hand(.3,.5,False,"Left"),"Right":hand(.5,.5,False)}
-    frame={"timestamp_ms":time.monotonic()*1000,"hands":hands}
+    # A front-facing camera sees the user's rightward drag moving toward lower x.
+    hands={"Left":hand(.7,.5,False,"Left"),"Right":hand(.47,.5,False)}
+    frame={"timestamp_ms":time.monotonic()*1000,"hands":hands,"mirrored":False}
     packet_state={"mode":"idle","operation_id":0,"paused":False,"outcome":None}
     if state["phase"]=="loss_neutral":
         state["sender"].send(frame,packet_state)
@@ -121,13 +167,24 @@ def run():
         state["phase"]="loss_move"
         return .05
     if state["phase"]=="loss_move":
-        frame["hands"]["Right"]=hand(.55,.45,True)
+        frame["hands"]["Right"]=hand(.42,.5,True)
         packet_state.update(mode="sculpt",operation_id=1)
         state["sender"].send(frame,packet_state)
         state["phase"]="loss_assert_move"
         return .1
     if state["phase"]=="loss_assert_move":
-        assert np.linalg.norm(addon.mesh_array(addon._runtime.obj)-state["cancel_base"])>.01
+        runtime = addon._runtime
+        before = state["cancel_base"]
+        after = addon.mesh_array(runtime.obj)
+        distances = np.linalg.norm(after - before, axis=1)
+        index = distances.argmax()
+        assert distances[index] > .01
+        def screen_x(vertex):
+            world = runtime.obj.matrix_world @ Vector(vertex)
+            return view3d_utils.location_3d_to_region_2d(runtime.region, runtime.rv, world).x
+        origin_x, end_x = screen_x(before[index]), screen_x(after[index])
+        report["rightward_drag_x_px"] = [origin_x, end_x]
+        assert runtime.region.width / 2 < origin_x < end_x, report["rightward_drag_x_px"]
         state["phase"]="loss_assert_restore"
         return .4
     if state["phase"]=="loss_assert_restore":
@@ -137,6 +194,7 @@ def run():
         report["transport_apply_ms_median"]=float(np.median([r["transport_apply_ms"] for r in runtime.metrics]))
         report["elapsed_seconds"]=time.monotonic()-state["start"]
         with bpy.context.temp_override(**state["context"]):
+            check_orbit_directions(runtime)
             bpy.ops.wm.save_as_mainfile(filepath=str(OUTPUT/"airclay_demo.blend"))
         finish()
         return None

@@ -61,7 +61,7 @@ def fake_camera(monkeypatch, frames, keys, colors=None):
         def close(self):
             closed.append(True)
 
-    def preview(image, frame, text, controls=""):
+    def preview(image, frame, text, controls="", *, mirror=False):
         previews.append((frame["timestamp_ms"], text))
         # Verify the video was saved before any preview overlays.
         image[:] = 255

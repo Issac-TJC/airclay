@@ -22,7 +22,9 @@ Packets contain exactly these fields, plus `local_world_space` for `hand_preview
 | `depth_available` | `false` |
 | `hands` | Exactly `Left` and `Right` slots |
 
-New camera frames use `mirrored=false` and `camera_image_normalized`. Legacy frames
+New camera frames use `mirrored=false` and `camera_image_normalized` by default.
+With `--mirror`, the sender reflects raw image x coordinates and labels the
+packet `mirrored_image_normalized`. Local world landmarks retain their sensor coordinates. Legacy frames
 without a flag use `mirrored_image_normalized`. The receiver does not reflect x
 again. Image coordinates start at the top left; viewport WINDOW-region pixels are
 `(x * region.width, (1-y) * region.height)`.

@@ -23,8 +23,16 @@ class Controller:
         self.release_at = None
         self.lost_at = None
         self.done = None
+        self.take_id = None
 
-    def step(self, frame, intent=None):
+    def step(self, frame, intent=None, *, onset=None):
+        """With an onset decoder, start on its pulse and use intent for release."""
+        take_id = frame.get("take_id")
+        if take_id != self.take_id:
+            # A cut in landmark playback must not apply the next take's hand motion.
+            self._finish("cancel" if self.mode != "idle" else self.done)
+            self.closed = dict.fromkeys(self.closed, False)
+            self.take_id = take_id
         t = frame["timestamp_ms"]
         hands = frame.get("hands", {})
         valid = {k: bool(hands.get(k, {}).get("valid", False)) for k in self.closed}
@@ -70,19 +78,19 @@ class Controller:
             if neutral:
                 self.armed = True
                 self.closed = {s: self.closed[s] if valid[s] else False for s in self.closed}
-        elif desired == "idle" or not all(valid[s] for s in required.get(desired, [])):
+        elif desired == "idle" or onset is False or not all(valid[s] for s in required.get(desired, [])):
             self.pending_at = None
         else:
             if self.pending_at is None:
                 self.pending_at = t
-            if t - self.pending_at >= self.cfg["combo_ms"]:
+            if onset or t - self.pending_at >= self.cfg["combo_ms"]:
                 self.mode = desired
                 self.operation += 1
                 self.pending_at = None
                 self.done = None
 
         return {"mode": self.mode, "operation_id": self.operation,
-                "paused": paused, "outcome": self.done, "rule_intent": rule}
+                "paused": paused, "outcome": self.done, "rule_intent": rule, "intent": desired}
 
     def _finish(self, outcome):
         # Outcome repeats on idle packets, so a lost terminal packet is harmless.

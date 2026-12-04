@@ -212,7 +212,7 @@ def record_guided(args, cfg, folder):
                         sender, pipeline = Sender(cfg), Pipeline(cfg)
                     for sample, state in pipeline.step(frame):
                         sender.send(sample, state)
-            key = preview(image, frame, cue.text, controls=cue.controls)
+            key = preview(image, frame, cue.text, controls=cue.controls, mirror=cfg["mirror"])
             if key in (ord("q"), ord("Q"), 27):
                 cancelled = True
                 raise RecordingCancelled

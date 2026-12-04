@@ -3,7 +3,7 @@
   "interaction_version": 1, "hover_radius_ratio": 0.025,
   "preview_profile": "hover2d",
   "dominant": "Right", "fps": 30, "camera": 0,
-  "model_path": "assets/hand_landmarker.task",
+  "model_path": "assets/hand_landmarker.task", "mirror": false,
   "pinch_close": 0.30, "pinch_open": 0.45,
   "combo_ms": 200, "loss_ms": 300, "intent_ms": 100,
   "confidence": 0.60, "smoothing": 0.45,

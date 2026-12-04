@@ -87,8 +87,12 @@ class AirClaySettings(bpy.types.PropertyGroup):
     running: BoolProperty(default=False, options={"SKIP_SAVE"})
     status: StringProperty(default="Stopped", options={"SKIP_SAVE"})
     dominant: EnumProperty(items=[("Right", "Right", "Right hand sculpts"), ("Left", "Left", "Left hand sculpts")], default="Right")
+    orbit_direction: EnumProperty(name="Orbit direction", items=[
+        ("surface", "Move surface", "The visible surface follows your drag"),
+        ("camera", "Move viewpoint", "Drag toward the side of the object you want to see"),
+    ], default="surface")
     radius: FloatProperty(name="Brush radius", default=.25, min=.08, max=.60)
-    port: IntProperty(name="Port", default=8765, min=1024, max=65535)
+    port: IntProperty(name="Port", default=8765, min=0, max=65535, description="Use 0 for a private automatic port")
     target: PointerProperty(name="Clay mesh", type=bpy.types.Object,
                            poll=lambda self, obj: obj.type == "MESH" and not obj.get("airclay_tracked_hand"))
     show_all_fingertips: BoolProperty(name="Show all fingertips", default=True,
@@ -367,6 +371,8 @@ class Runtime:
             start["plane_point"] = world_point
             start["normal"] = self.rv.view_rotation @ Vector((0, 0, 1))
             start["origin"] = self.point_on_plane(start["pointer"], world_point, start["normal"])
+        if mode == "orbit":
+            start["orbit_sign"] = 1 if self.settings.orbit_direction == "surface" else -1
         if mode == "resize":
             start["distance"] = max(.02, math.dist(hands["Left"]["pointer"], hands["Right"]["pointer"]))
         self.active = start
@@ -391,7 +397,11 @@ class Runtime:
             p = packet["hands"][auxiliary]["pointer"]
             dx, dy = p[0] - a["pointer"][0], p[1] - a["pointer"][1]
             q = a["before"]["view"][0]
-            self.rv.view_rotation = Quaternion((0, 0, 1), -dx * math.pi * 2) @ q @ Quaternion((1, 0, 0), dy * math.pi)
+            # View rotation moves the camera. Use its starting screen axes so a
+            # surface drag keeps its direction even when looking down on the clay.
+            yaw = Quaternion((0, 1, 0), -dx * math.tau * a["orbit_sign"])
+            pitch = Quaternion((1, 0, 0), -dy * math.pi * a["orbit_sign"])
+            self.rv.view_rotation = q @ yaw @ pitch
             self.rv.view_location = self.obj.matrix_world.translation
         elif a["mode"] == "resize":
             distance = math.dist(packet["hands"]["Left"]["pointer"], packet["hands"]["Right"]["pointer"])
@@ -414,6 +424,8 @@ class Runtime:
         if not self.gate.accept(packet):
             return
         if old_session != packet["session"]:
+            if "orbit_direction" in packet:
+                self.settings.orbit_direction = packet["orbit_direction"]
             if packet.get("profile") != HAND_PROFILE:
                 self.stop_plastic(commit=True)
             elif self.plastic:
@@ -483,7 +495,8 @@ class Runtime:
                 if 0 <= age < self.cfg["loss_ms"]:
                     self.process(packet)
                 if time.monotonic() - self.last_control > .2:
-                    msg = {"type": "settings", "dominant": self.settings.dominant}
+                    msg = {"type": "settings", "dominant": self.settings.dominant,
+                           "orbit_direction": self.settings.orbit_direction}
                     self.sock.sendto(json.dumps(msg).encode(), address)
                     self.last_control = time.monotonic()
             except BlockingIOError:
@@ -528,8 +541,11 @@ def draw_overlay(runtime):
     if runtime.mode in ("hover2d", HAND_PROFILE):
         draw_hover_overlay(runtime)
         return
-    colors = {"idle": (.5, .85, 1, 1), "sculpt": (1, .5, .15, 1), "orbit": (.65, .5, 1, 1), "resize": (.2, 1, .6, 1)}
-    color = colors[runtime.mode]
+    point, radius = brush_circle(runtime)
+    draw_brush(point, radius, runtime.mode, f"AirClay | {runtime.settings.status} | radius {runtime.settings.radius:.2f}")
+
+
+def brush_circle(runtime):
     p = (runtime.pointer[0] * runtime.region.width, (1 - runtime.pointer[1]) * runtime.region.height)
     radius = 10
     # The ring is sized by projecting a world-space brush radius at the surface.
@@ -546,6 +562,12 @@ def draw_overlay(runtime):
         projected = view3d_utils.location_3d_to_region_2d(runtime.region, runtime.rv, center)
         if edge is not None and projected is not None:
             p, radius = projected, max(5, (edge - projected).length)
+    return p, radius
+
+
+def draw_brush(p, radius, mode, label):
+    colors = {"idle": (.5, .85, 1, 1), "sculpt": (1, .5, .15, 1), "orbit": (.65, .5, 1, 1), "resize": (.2, 1, .6, 1)}
+    color = colors[mode]
     coords = [(p[0] + math.cos(i * 2 * math.pi / 64) * radius,
                p[1] + math.sin(i * 2 * math.pi / 64) * radius) for i in range(65)]
     shader = gpu.shader.from_builtin("UNIFORM_COLOR")
@@ -556,7 +578,7 @@ def draw_overlay(runtime):
     blf.position(0, 24, 45, 0)
     blf.size(0, 26)
     blf.color(0, *color)
-    blf.draw(0, f"AirClay | {runtime.settings.status} | radius {runtime.settings.radius:.2f}")
+    blf.draw(0, label)
 
 
 def draw_hover_overlay(runtime):
@@ -715,6 +737,7 @@ class AIRCLAY_PT_panel(bpy.types.Panel):
         layout.operator("airclay.create")
         layout.prop(s, "target")
         layout.prop(s, "dominant", text="Sculpt hand")
+        layout.prop(s, "orbit_direction")
         layout.prop(s, "radius")
         layout.prop(s, "show_all_fingertips")
         layout.prop(s, "show_hover")

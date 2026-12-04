@@ -6,6 +6,7 @@ import sys
 import time
 from pathlib import Path
 from .config import ROOT, BLENDER, config
+from .learning import BACKENDS
 
 
 def main():
@@ -13,21 +14,29 @@ def main():
     parser.add_argument("--config", help="JSON config overrides")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor")
+    display_options = argparse.ArgumentParser(add_help=False)
+    display_options.add_argument("--mirror", action=argparse.BooleanOptionalAction, default=None,
+                                 help="Use selfie orientation for the preview and Blender controls")
+    display_options.add_argument("--orbit-direction", choices=("surface", "camera"),
+                                 help="Start with the surface or viewpoint following an orbit drag")
+    model_options = argparse.ArgumentParser(add_help=False)
+    model_options.add_argument("--checkpoint", help="Trained MLP, GRU or TCN checkpoint")
+    model_options.add_argument("--boost-lock", help="AirClay boost calibration lock.json (default: checkpoint seed)")
+    model_options.add_argument("--boost-head", help="Trained learned/ranked head (default: beside the calibration lock)")
     for name in ("track", "replay"):
-        p = sub.add_parser(name)
-        p.add_argument("--backend", choices=["rules","mlp","gru"], default="rules")
-        p.add_argument("--checkpoint")
+        p = sub.add_parser(name, parents=[display_options, model_options])
+        p.add_argument("--backend", choices=BACKENDS, default="rules")
         p.add_argument("--no-preview", action="store_true")
         if name == "track":
             p.add_argument("--seconds", type=float, default=0)
             p.add_argument("--camera", type=int)
             p.add_argument("--output")
         else:
-            p.add_argument("recording")
+            p.add_argument("recording", help="Landmark session folder or a demo take's camera.mp4")
             p.add_argument("--speed", type=float, default=1)
     p = sub.add_parser("simulate")
     p.add_argument("--repetitions", type=int, default=1)
-    p = sub.add_parser("record")
+    p = sub.add_parser("record", parents=[display_options])
     p.add_argument("--subject", required=True)
     p.add_argument("--session", required=True)
     p.add_argument("--output")
@@ -48,16 +57,15 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--allow-small", action="store_true")
     p = sub.add_parser("train")
-    p.add_argument("--model", choices=["mlp","gru"], required=True)
+    p.add_argument("--model", choices=["mlp","gru","tcn"], required=True)
     p.add_argument("--split", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--epochs", type=int)
     p.add_argument("--seed", type=int)
     p.add_argument("--device", choices=["cpu","mps"])
     p.add_argument("--allow-synthetic", action="store_true")
-    p = sub.add_parser("evaluate")
-    p.add_argument("--backend", choices=["rules","mlp","gru"], required=True)
-    p.add_argument("--checkpoint")
+    p = sub.add_parser("evaluate", parents=[model_options])
+    p.add_argument("--backend", choices=BACKENDS, required=True)
     p.add_argument("--split", required=True)
     p.add_argument("--partition", choices=["val","test"], default="test")
     p.add_argument("--output", required=True)
@@ -65,6 +73,10 @@ def main():
     args = parser.parse_args()
     try:
         cfg = config(args.config)
+        if getattr(args, "mirror", None) is not None:
+            cfg["mirror"] = args.mirror
+        if getattr(args, "orbit_direction", None) is not None:
+            cfg["orbit_direction"] = args.orbit_direction
         if args.command == "doctor":
             doctor(cfg)
         elif args.command == "track":
@@ -124,6 +136,10 @@ def doctor(cfg):
 
 
 def replay(args,cfg):
+    if Path(args.recording).suffix.lower() == ".mp4":
+        from .data_tools.demo import replay_video
+        replay_video(args.recording, speed=args.speed, show=not args.no_preview)
+        return
     from .data_tools.dataset import read_recording
     from .interaction.runner import Pipeline
     from .interaction.protocol import Sender
@@ -131,7 +147,8 @@ def replay(args,cfg):
         raise ValueError("Replay speed must be positive")
     meta,frames,_ = read_recording(args.recording)
     cfg["dominant"] = meta.get("dominant","Right")
-    pipeline,sender = Pipeline(cfg,args.backend,args.checkpoint),Sender(cfg)
+    pipeline = Pipeline(cfg, args.backend, args.checkpoint, boost_lock=args.boost_lock, boost_head=args.boost_head)
+    sender = Sender(cfg)
     start,base = time.monotonic(),frames[0]["timestamp_ms"]
     try:
         for frame in frames:
@@ -146,7 +163,8 @@ def replay(args,cfg):
                 from .tracking.camera import preview
                 canvas=np.full((480,640,3),25,dtype=np.uint8)
                 mode = cfg.get("preview_profile", "hover2d") if pipeline.preview_only else pipeline.controller.mode
-                if preview(canvas,frame,f"Replay | {mode} | Q: stop") in (ord("q"),27):
+                if preview(canvas, frame, f"Replay | {mode} | Q: stop",
+                           mirror=cfg["mirror"]) in (ord("q"),27):
                     break
     finally:
         sender.close()

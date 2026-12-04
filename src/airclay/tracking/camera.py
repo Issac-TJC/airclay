@@ -3,11 +3,11 @@ import itertools
 import time
 
 import numpy as np
-from airclay.interaction.protocol import HAND_COLORS
+from airclay.interaction.protocol import HAND_COLORS, display_frame
 
 
 def mirror_camera_image(image):
-    """Return a mirrored copy; the live capture path does not use this helper."""
+    """Return a horizontally mirrored display copy."""
     return image[:, ::-1].copy()
 
 
@@ -95,8 +95,11 @@ class Camera:
         self.cap.release()
 
 
-def preview(image, frame, text, controls=""):
+def render_preview(image, frame, text, controls="", *, mirror=False):
     import cv2
+    if mirror and not frame.get("mirrored", True):
+        image = mirror_camera_image(image)
+        frame = display_frame(frame, mirror)
     height, width = image.shape[:2]
     edges = ((0,1),(1,2),(2,3),(3,4),(0,5),(5,6),(6,7),(7,8),
              (5,9),(9,10),(10,11),(11,12),(9,13),(13,14),(14,15),(15,16),
@@ -119,5 +122,10 @@ def preview(image, frame, text, controls=""):
         position = (max(12, width - 14 - text_width), height - 14 - (len(controls) - row - 1) * 22)
         cv2.putText(image, line, position, cv2.FONT_HERSHEY_SIMPLEX, .45, (0,0,0), 3, cv2.LINE_AA)
         cv2.putText(image, line, position, cv2.FONT_HERSHEY_SIMPLEX, .45, (220,220,220), 1, cv2.LINE_AA)
-    cv2.imshow("AirClay camera (Q to stop)", image)
+    return image
+
+
+def preview(image, frame, text, controls="", *, mirror=False):
+    import cv2
+    cv2.imshow("AirClay camera (Q to stop)", render_preview(image, frame, text, controls, mirror=mirror))
     return cv2.waitKey(1) & 0xff

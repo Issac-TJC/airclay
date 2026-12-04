@@ -1,5 +1,6 @@
 {
   "checkpoint": "airclay/runs/gru_seed44/best.pt",
+  "checkpoint_sha256": "e901c594fc945d815385eab1a79852a8c015b4be0703642952bff8127c78bb0d",
   "head_seed": 42,
   "epochs": 12,
   "threshold_grid_size": 371,

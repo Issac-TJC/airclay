@@ -2,7 +2,7 @@
 
 AirClay uses an RGB webcam and MediaPipe landmarks to control a mesh in Blender.
 The dominant hand sculpts, the other hand orbits the view, and a two-hand pinch
-changes the brush radius. Rules, MLP, and GRU backends share the same controller.
+changes the brush radius. Rules, MLP, GRU, causal TCN, and the GRU boost variants share the same Blender controls.
 MediaPipe is a fixed front end; the trained models classify interaction intent.
 
 ## Setup and quick start
@@ -45,19 +45,84 @@ For a camera-free demonstration, replace `track` with:
 This sends a roughly 13-second sequence with two sculpt edits, orbit, and brush
 resize. Use **Create clay sphere** for a new target before repeating it.
 
+## Compare the trained backends in Blender
+
+With the receiver running, use one tracker at a time. These commands use the
+seed-42 checkpoints from the GRU and TCN handoffs and the same drag directions:
+
+```bash
+GRU=runs/received/issac_20261023/airclay-B-to-AE-20261023/evidence/b_v2_20261023/gru_seed42/best.pt
+TCN=runs/received/caleb_20261023/runs/midterm/tcn/seed42/best.pt
+
+.venv/bin/airclay track --backend gru-boost --checkpoint "$GRU" --mirror --orbit-direction surface
+.venv/bin/airclay track --backend tcn --checkpoint "$TCN" --mirror --orbit-direction surface
+```
+
+For a plain GRU comparison, use `--backend gru` with the same GRU checkpoint.
+To compare identical hand motion, replace `track` with `replay data/p01_s01`.
+The weak boost uses the experiment 2 calibration for the GRU checkpoint and the
+threshold selected with a validation budget of one false trigger per minute. It gates the start of
+a gesture. The controller then follows the drag and commits on release.
+
+The `gru-learned-boost` and `gru-ranked-boost` backends also require a trained
+AirClay trigger head. When those weights are available, supply `--boost-lock`
+for the matching `lock.json`. The loader looks beside it for `learned_head.pt`
+or `ranked_head.pt`. Use `--boost-head` to override that path. Future runs of
+`scripts/airclay_gru_boost.py` export both heads with their method and calibration
+digest. The archived AirClay experiments include the calibration but omit the
+head weights.
+
+## Record and present a demo
+
+Start the usual camera tracker with your chosen backend, mirror and orbit settings.
+The sculpting preview has a **Record [R]** button for every backend. Click it
+or press **R** with the preview focused. AirClay opens a separate Blender window
+with a fresh clay sphere and counts down three seconds after the scene is ready.
+Open your hands to arm the controller, then perform your gestures. Click **Stop**
+or press **R** again to save and return to live tracking. **Q** saves an active
+take and exits tracking. Each take has a new directory under `runs/demos/`.
+
+The terminal prints a ready-to-copy command for that specific take. For example,
+from the repository root:
+
+```bash
+.venv/bin/airclay replay "runs/demos/<take-name>/camera.mp4"
+```
+
+Playback opens Blender and the annotated camera video together, labels the window
+**Replay**, and leaves the final clay visible. It works offline with the webcam
+disconnected and the model checkpoint unavailable. The take contains the camera
+preview (including the chosen mirror, landmarks and current mode), its frame timestamps
+in `demo.json`, and changes to the actual Blender mesh, view and brush in
+`scene.sqlite`. Copy **the entire directory** to move a take. Timing comes from
+the recorded timestamps. A standalone video player only shows the MP4.
+
+On macOS the demo launcher detects the Applications and Steam Blender installs.
+Use `AIRCLAY_BLENDER` to select another executable. Replay a take once on the
+presentation machine before showing it.
+
 ## Controls
 
 Right is the default dominant hand. Open both hands to arm the controller on
-connection and after each operation.
+connection and after each operation. For a front-facing camera, run
+`.venv/bin/airclay track --backend rules --mirror` to move the brush right
+when you move your hand right. This mirrors the camera preview and Blender
+controls together. The default uses the source orientation. `replay` and
+`record` also accept `--mirror`. Recordings store the original footage and landmarks.
 
 | Action | Gesture or control |
 |---|---|
 | Position the brush | Move the dominant index finger |
 | Sculpt | Pinch the dominant hand, wait about 0.2 s, then move; release to commit |
-| Orbit the view | Pinch and move the other hand |
+| Orbit the view | Pinch and move the other hand. With **Move surface**, the visible surface follows the drag |
 | Resize the brush | Pinch both hands within about 0.2 s, then move them apart or together |
 | Undo / redo | AirClay panel, or Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z while receiving |
 | Save | Blender File > Save As |
+
+In **N > AirClay > Orbit direction**, choose **Move surface** (default) or
+**Move viewpoint** to look around the clay toward your hand's movement.
+The selection takes effect on the next pinch. You can also start the tracker
+with `--orbit-direction surface` or `--orbit-direction camera` alongside `--mirror`.
 
 Modes are exclusive and stay locked until release. A missing required hand pauses
 the operation; 300 ms of sustained loss or stream timeout cancels the unfinished
@@ -155,7 +220,7 @@ The split command reads immediate session folders; for extracted handoff data, u
 
 Defaults are CPU, a 24-frame window, at most 50 epochs, and validation Macro-F1 early
 stopping. The GRU has two 128-unit layers; the MLP uses the last frame's 135 static
-features. Both learned backends wait for a full window before predicting. Repeat
+features. The learned backends wait for a full window before predicting. Repeat
 training with seeds 43 and 44 for the planned comparison. `--allow-small` permits a
 three-person smoke split; it is not the planned pilot split.
 

@@ -4,8 +4,8 @@ import numpy as np
 from sklearn.metrics import classification_report, confusion_matrix
 from airclay.config import config
 from airclay.data_tools.dataset import read_recording, label_at, validate_split
-from airclay.interaction.state import Controller
-from .features import LABELS, Resampler
+from airclay.interaction.runner import Pipeline
+from .features import LABELS
 
 
 def segments(times, labels):
@@ -50,20 +50,16 @@ def evaluate(args):
     for path in split["recordings"][args.partition]:
         meta, frames, ann = read_recording(path, True, args.allow_synthetic)
         cfg["dominant"] = meta.get("dominant", "Right")
-        controller = Controller(cfg)
-        predictor = None
-        if args.backend != "rules":
-            from .inference import Predictor
-            predictor = Predictor(args.checkpoint, args.backend)
-        resampler = Resampler(predictor.cfg["fps"] if predictor else cfg["fps"])
+        # Evaluation always scores operations, including when the display config uses hover preview.
+        pipeline = Pipeline({**cfg, "interaction_version": 1}, args.backend, args.checkpoint,
+                            boost_lock=getattr(args, "boost_lock", None),
+                            boost_head=getattr(args, "boost_head", None))
         times, truth, predictions, states = [], [], [], []
         for frame in frames:
-            for sample in resampler.push(frame):
-                intent = predictor.step(sample) if predictor else None
-                state = controller.step(sample, intent)
+            for sample, state in pipeline.step(frame):
                 times.append(sample["timestamp_ms"])
                 truth.append(label_at(times[-1], ann))
-                predictions.append(LABELS.index(intent if predictor else state["rule_intent"]))
+                predictions.append(LABELS.index(state["intent"]))
                 states.append(LABELS.index(state["mode"]))
         results.append({"recording": path, **event_metrics(times, truth, states)})
         truth_all.extend(truth)

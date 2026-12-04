@@ -98,7 +98,8 @@ def _record_free(args, cfg, folder):
                 prompt = f"{elapsed/1000:.1f}s | rough prompt: {label}"
                 if elapsed < 3000:
                     prompt = f"Get ready: {max(1,3-int(elapsed/1000))} | open hands"
-                key = preview(image, frame, prompt, controls="S  Save & finish    Q  Discard & exit")
+                key = preview(image, frame, prompt, controls="S  Save & finish    Q  Discard & exit",
+                              mirror=cfg["mirror"])
                 if key in (ord("q"), ord("Q"), 27):
                     raise RecordingCancelled
                 if key in (ord("s"), ord("S")) or total and elapsed >= total*1000:

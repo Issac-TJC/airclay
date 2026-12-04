@@ -50,6 +50,18 @@ def valid_xy(point):
             and all(finite_number(v) and 0 <= v <= 1 for v in point))
 
 
+def display_frame(frame, mirror):
+    """Use selfie image coordinates on request. Legacy frames are already mirrored."""
+    if not mirror or frame.get("mirrored", True):
+        return frame
+    hands = {}
+    for side, hand in frame.get("hands", {}).items():
+        hands[side] = hand
+        if hand.get("image"):
+            hands[side] = {**hand, "image": [[1 - x, *rest] for x, *rest in hand["image"]]}
+    return {**frame, "hands": hands, "mirrored": True}
+
+
 def image_to_region(point, width, height):
     """Preview image: x right, y down. Blender WINDOW region: x right, y up.
 
@@ -131,6 +143,7 @@ def preview_hands(frame):
 
 def build_packet(frame, state, cfg, session, seq, sent_ms=None):
     version = cfg.get("interaction_version", VERSION)
+    frame = display_frame(frame, cfg.get("mirror", False))
     packet = {"version": version, "session": session, "seq": seq,
               "timestamp_ms": frame["timestamp_ms"],
               "sent_ms": time.monotonic() * 1000 if sent_ms is None else sent_ms,
@@ -145,6 +158,8 @@ def build_packet(frame, state, cfg, session, seq, sent_ms=None):
             packet.update(hands=preview_hands(frame))
     elif version == VERSION:
         hands = {}
+        if "orbit_direction" in cfg:
+            packet["orbit_direction"] = cfg["orbit_direction"]
         for side in SIDES:
             h = frame.get("hands", {}).get(side, {})
             pointer = h.get("image", [[0.5, 0.5, 0]] * 21)[8][:2]
@@ -177,6 +192,8 @@ def validate(packet):
         return packet
     if packet.get("mode") not in ("idle", "sculpt", "orbit", "resize"):
         raise ValueError("Unsupported mode")
+    if "orbit_direction" in packet and packet["orbit_direction"] not in ("surface", "camera"):
+        raise ValueError("Invalid orbit direction")
     if packet.get("outcome") not in (None, "commit", "cancel"):
         raise ValueError("Invalid outcome")
     if type(packet.get("paused")) is not bool:
@@ -225,6 +242,7 @@ class Sender:
         self.sock.bind(("127.0.0.1", 0))
         self.sock.setblocking(False)
         self.address = (cfg["host"], cfg["port"])
+        self.orbit_direction = cfg.get("orbit_direction", "surface")
         self.session = uuid.uuid4().hex
         self.seq = 0
 
@@ -236,6 +254,8 @@ class Sender:
                 msg = json.loads(data)
                 if addr == self.address and msg.get("type") == "settings" and msg.get("dominant") in ("Left", "Right"):
                     result = msg["dominant"]
+                    if msg.get("orbit_direction") in ("camera", "surface"):
+                        self.orbit_direction = msg["orbit_direction"]
             except BlockingIOError:
                 return result
             except (ValueError, OSError):
